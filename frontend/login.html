@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk — RITME</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+</head>
+<body>
+  <main class="page-center">
+    <section class="card" aria-labelledby="login-title">
+      <h1 id="login-title" class="brand">RITME</h1>
+      <p class="subtitle">Masuk ke akun produktivitas pribadi Anda.</p>
+
+      <div id="alert" class="alert" role="alert" aria-live="polite" hidden></div>
+
+      <form id="login-form" class="form" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            class="input"
+            autocomplete="email"
+            placeholder="nama@email.com"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="password">Kata Sandi</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            class="input"
+            autocomplete="current-password"
+            placeholder="Masukkan kata sandi"
+            required
+          />
+        </div>
+
+        <button id="submit-btn" type="submit" class="btn btn-primary">
+          Masuk
+        </button>
+      </form>
+
+      <div class="divider">atau</div>
+
+      <button id="google-btn" type="button" class="btn btn-secondary">
+        Masuk dengan Google
+      </button>
+
+      <div class="links-row">
+        <a href="/forgot-password.html">Lupa kata sandi?</a>
+        <a href="/register.html">Buat akun baru</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>

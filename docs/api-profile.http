@@ -1,0 +1,34 @@
+@baseUrl = http://localhost:3000
+@validToken = PASTE_SUPABASE_USER_ACCESS_TOKEN_HERE
+
+### 1. Tanpa token (harus 401 UNAUTHORIZED)
+GET {{baseUrl}}/api/profile
+
+### 2. Token palsu (harus 401 UNAUTHORIZED)
+GET {{baseUrl}}/api/profile
+Authorization: Bearer fake.invalid.token
+
+### 3. Token valid (harus 200 OK)
+GET {{baseUrl}}/api/profile
+Authorization: Bearer {{validToken}}
+
+### 4. Update profil dengan field valid (harus 200 OK)
+PATCH {{baseUrl}}/api/profile
+Authorization: Bearer {{validToken}}
+Content-Type: application/json
+
+{
+  "display_name": "Budi Santoso",
+  "timezone": "Asia/Jakarta",
+  "ai_task_access": true
+}
+
+### 5. Update profil dengan field terlarang (harus 400 VALIDATION_ERROR)
+PATCH {{baseUrl}}/api/profile
+Authorization: Bearer {{validToken}}
+Content-Type: application/json
+
+{
+  "id": "00000000-0000-0000-0000-000000000000",
+  "display_name": "Budi"
+}

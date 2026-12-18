@@ -1,0 +1,102 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import rateLimit from 'express-rate-limit';
+import { env } from './config/env.js';
+import { authenticate } from './middleware/auth.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import profileRoutes from './routes/profileRoutes.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const frontendDir = path.resolve(__dirname, '../../frontend');
+
+const app = express();
+
+const allowedOrigins = new Set([
+  `http://localhost:${env.PORT}`,
+  `http://127.0.0.1:${env.PORT}`,
+]);
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'],
+        styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        connectSrc: ["'self'", env.SUPABASE_URL, 'https://cdn.jsdelivr.net'],
+        imgSrc: ["'self'", 'data:', 'https:'],
+      },
+    },
+  })
+);
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+      const err = new Error('Origin not allowed by CORS');
+      err.statusCode = 403;
+      err.code = 'CORS_FORBIDDEN';
+      return callback(err);
+    },
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: false,
+  })
+);
+app.use(express.json());
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 100,
+  keyGenerator: (req) => req.user?.id || req.ip,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMIT_EXCEEDED',
+      message: 'Too many requests, please try again later.',
+    },
+  },
+});
+
+app.get('/api/health', apiLimiter, (req, res) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      status: 'ok',
+    },
+  });
+});
+
+app.get('/api/config', apiLimiter, (req, res) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      supabaseUrl: env.SUPABASE_URL,
+      supabaseAnonKey: env.SUPABASE_ANON_KEY,
+    },
+  });
+});
+
+app.use('/api/profile', authenticate, apiLimiter, profileRoutes);
+
+app.use('/api', (req, res, next) => {
+  const err = new Error(`API route not found: ${req.method} ${req.originalUrl}`);
+  err.statusCode = 404;
+  err.code = 'NOT_FOUND';
+  next(err);
+});
+
+app.use(express.static(frontendDir));
+
+app.use(errorHandler);
+
+export default app;

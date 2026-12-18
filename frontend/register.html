@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar — RITME</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+</head>
+<body>
+  <main class="page-center">
+    <section class="card" aria-labelledby="register-title">
+      <h1 id="register-title" class="brand">Daftar RITME</h1>
+      <p class="subtitle">Buat akun baru untuk mulai mengatur ritme kerja Anda.</p>
+
+      <div id="alert" class="alert" role="alert" aria-live="polite" hidden></div>
+
+      <form id="register-form" class="form" novalidate>
+        <div class="field">
+          <label for="display-name">Nama Tampilan</label>
+          <input
+            id="display-name"
+            name="display_name"
+            type="text"
+            class="input"
+            autocomplete="name"
+            placeholder="Nama Anda"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            class="input"
+            autocomplete="email"
+            placeholder="nama@email.com"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="password">Kata Sandi</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            class="input"
+            autocomplete="new-password"
+            placeholder="Minimal 6 karakter"
+            minlength="6"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="confirm-password">Konfirmasi Kata Sandi</label>
+          <input
+            id="confirm-password"
+            name="confirm_password"
+            type="password"
+            class="input"
+            autocomplete="new-password"
+            placeholder="Ulangi kata sandi"
+            minlength="6"
+            required
+          />
+        </div>
+
+        <button id="submit-btn" type="submit" class="btn btn-primary">
+          Daftar
+        </button>
+      </form>
+
+      <div class="links-row">
+        <a href="/login.html">Sudah punya akun? Masuk</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/pages/register.js"></script>
+</body>
+</html>

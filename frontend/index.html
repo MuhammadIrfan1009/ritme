@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beranda — RITME</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <span class="brand">RITME</span>
+      <button id="logout-btn" type="button" class="btn btn-danger" style="width: auto;">
+        Keluar
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div id="alert" class="alert" role="alert" aria-live="polite" hidden></div>
+
+    <section class="user-card" aria-labelledby="welcome-heading">
+      <h1 id="welcome-heading" class="brand">
+        Halo, <span id="user-name">Memuat...</span>
+      </h1>
+      <p id="user-email" class="user-meta"></p>
+      <p id="user-timezone" class="user-meta"></p>
+    </section>
+  </main>
+
+  <script type="module" src="/js/pages/index.js"></script>
+</body>
+</html>
