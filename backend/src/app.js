@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
-import rateLimit from 'express-rate-limit';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { env } from './config/env.js';
 import { authenticate } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -52,22 +52,32 @@ app.use(
 );
 app.use(express.json());
 
-const apiLimiter = rateLimit({
+const rateLimitMessage = {
+  success: false,
+  error: {
+    code: 'RATE_LIMIT_EXCEEDED',
+    message: 'Too many requests, please try again later.',
+  },
+};
+
+const ipLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 100,
-  keyGenerator: (req) => req.user?.id || req.ip,
+  max: 300,
   standardHeaders: true,
   legacyHeaders: false,
-  message: {
-    success: false,
-    error: {
-      code: 'RATE_LIMIT_EXCEEDED',
-      message: 'Too many requests, please try again later.',
-    },
-  },
+  message: rateLimitMessage,
 });
 
-app.get('/api/health', apiLimiter, (req, res) => {
+const userLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 100,
+  keyGenerator: (req) => req.user?.id || ipKeyGenerator(req.ip),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: rateLimitMessage,
+});
+
+app.get('/api/health', ipLimiter, (req, res) => {
   res.status(200).json({
     success: true,
     data: {
@@ -76,7 +86,7 @@ app.get('/api/health', apiLimiter, (req, res) => {
   });
 });
 
-app.get('/api/config', apiLimiter, (req, res) => {
+app.get('/api/config', ipLimiter, (req, res) => {
   res.status(200).json({
     success: true,
     data: {
@@ -86,7 +96,7 @@ app.get('/api/config', apiLimiter, (req, res) => {
   });
 });
 
-app.use('/api/profile', authenticate, apiLimiter, profileRoutes);
+app.use('/api/profile', ipLimiter, authenticate, userLimiter, profileRoutes);
 
 app.use('/api', (req, res, next) => {
   const err = new Error(`API route not found: ${req.method} ${req.originalUrl}`);

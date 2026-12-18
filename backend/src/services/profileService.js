@@ -1,5 +1,5 @@
 const PROFILE_COLUMNS =
-  'id, display_name, avatar_url, timezone, ai_task_access, created_at, updated_at';
+  'id, display_name, timezone, ai_task_access, created_at, updated_at';
 
 function createHttpError(message, statusCode, code) {
   const err = new Error(message);

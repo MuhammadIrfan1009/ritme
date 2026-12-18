@@ -23,14 +23,16 @@ BEGIN
   -- Verifikasi trigger on_auth_user_created membuat profiles secara otomatis
   SELECT display_name INTO v_display_name FROM public.profiles WHERE id = v_user_a;
   IF v_display_name <> 'Alice' THEN
-    RAISE EXCEPTION 'Gagal: profile Alice tidak terbuat sesuai metadata (dapat: %)', v_display_name;
+    RAISE NOTICE 'GAGAL: profile Alice tidak terbuat sesuai metadata (dapat: %)', v_display_name;
+    RAISE EXCEPTION 'GAGAL: profile Alice tidak terbuat sesuai metadata (dapat: %)', v_display_name;
   END IF;
 
   SELECT display_name INTO v_display_name FROM public.profiles WHERE id = v_user_b;
   IF v_display_name <> 'bob' THEN
-    RAISE EXCEPTION 'Gagal: profile Bob fallback email tidak sesuai (dapat: %)', v_display_name;
+    RAISE NOTICE 'GAGAL: profile Bob fallback email tidak sesuai (dapat: %)', v_display_name;
+    RAISE EXCEPTION 'GAGAL: profile Bob fallback email tidak sesuai (dapat: %)', v_display_name;
   END IF;
-  RAISE NOTICE 'OK 1: Trigger auth.users -> profiles berhasil untuk User A dan User B.';
+  RAISE NOTICE 'LULUS: 1. Trigger auth.users -> profiles berhasil untuk User A dan User B.';
 
   -- 2. Beralih ke sesi User A (authenticated)
   PERFORM set_config('request.jwt.claim.sub', v_user_a::text, true);
@@ -38,26 +40,28 @@ BEGIN
   SET LOCAL ROLE authenticated;
 
   INSERT INTO public.tasks (user_id, title, category, due_date)
-  VALUES (v_user_a, 'Tugas Rahasia Alice', 'work', CURRENT_DATE)
+  VALUES (v_user_a, 'Tugas Rahasia Alice', 'pekerjaan', CURRENT_DATE)
   RETURNING id INTO v_task_a;
 
-  INSERT INTO public.task_subtasks (task_id, user_id, title)
-  VALUES (v_task_a, v_user_a, 'Subtask 1 Alice')
+  INSERT INTO public.task_subtasks (task_id, user_id, title, is_done)
+  VALUES (v_task_a, v_user_a, 'Subtask 1 Alice', false)
   RETURNING id INTO v_subtask_a;
 
-  -- Uji trigger completed_at saat status -> 'completed' lalu kembali ke 'todo'
+  -- Uji trigger completed_at saat status -> 'completed' lalu kembali ke 'pending'
   UPDATE public.tasks SET status = 'completed' WHERE id = v_task_a;
   SELECT completed_at INTO v_completed_at FROM public.tasks WHERE id = v_task_a;
   IF v_completed_at IS NULL THEN
-    RAISE EXCEPTION 'Gagal: completed_at tidak terisi saat status menjadi completed';
+    RAISE NOTICE 'GAGAL: completed_at tidak terisi saat status menjadi completed';
+    RAISE EXCEPTION 'GAGAL: completed_at tidak terisi saat status menjadi completed';
   END IF;
 
-  UPDATE public.tasks SET status = 'todo' WHERE id = v_task_a;
+  UPDATE public.tasks SET status = 'pending' WHERE id = v_task_a;
   SELECT completed_at INTO v_completed_at FROM public.tasks WHERE id = v_task_a;
   IF v_completed_at IS NOT NULL THEN
-    RAISE EXCEPTION 'Gagal: completed_at tidak dikosongkan saat status kembali dari completed';
+    RAISE NOTICE 'GAGAL: completed_at tidak dikosongkan saat status kembali dari completed';
+    RAISE EXCEPTION 'GAGAL: completed_at tidak dikosongkan saat status kembali dari completed';
   END IF;
-  RAISE NOTICE 'OK 2: User A dapat membuat task/subtask dan trigger completed_at bekerja.';
+  RAISE NOTICE 'LULUS: 2. User A dapat membuat task/subtask dan trigger completed_at bekerja.';
 
   -- 3. Beralih ke sesi User B (authenticated)
   RESET ROLE;
@@ -68,52 +72,59 @@ BEGIN
   -- User B tidak boleh melihat data User A
   SELECT count(*) INTO v_count FROM public.tasks WHERE id = v_task_a;
   IF v_count <> 0 THEN
-    RAISE EXCEPTION 'Gagal isolasi SELECT tasks: User B melihat % baris milik User A', v_count;
+    RAISE NOTICE 'GAGAL: isolasi SELECT tasks (User B melihat % baris milik User A)', v_count;
+    RAISE EXCEPTION 'GAGAL: isolasi SELECT tasks (User B melihat % baris milik User A)', v_count;
   END IF;
 
   SELECT count(*) INTO v_count FROM public.task_subtasks WHERE id = v_subtask_a;
   IF v_count <> 0 THEN
-    RAISE EXCEPTION 'Gagal isolasi SELECT task_subtasks: User B melihat % baris milik User A', v_count;
+    RAISE NOTICE 'GAGAL: isolasi SELECT task_subtasks (User B melihat % baris milik User A)', v_count;
+    RAISE EXCEPTION 'GAGAL: isolasi SELECT task_subtasks (User B melihat % baris milik User A)', v_count;
   END IF;
 
   SELECT count(*) INTO v_count FROM public.profiles WHERE id = v_user_a;
   IF v_count <> 0 THEN
-    RAISE EXCEPTION 'Gagal isolasi SELECT profiles: User B melihat profil User A';
+    RAISE NOTICE 'GAGAL: isolasi SELECT profiles (User B melihat profil User A)';
+    RAISE EXCEPTION 'GAGAL: isolasi SELECT profiles (User B melihat profil User A)';
   END IF;
-  RAISE NOTICE 'OK 3: User B tidak dapat membaca profiles, tasks, atau task_subtasks milik User A.';
+  RAISE NOTICE 'LULUS: 3. User B tidak dapat membaca profiles, tasks, atau task_subtasks milik User A.';
 
   -- User B tidak boleh mengubah atau menghapus task User A
   UPDATE public.tasks SET title = 'Dibajak Bob' WHERE id = v_task_a;
   GET DIAGNOSTICS v_count = ROW_COUNT;
   IF v_count <> 0 THEN
-    RAISE EXCEPTION 'Gagal isolasi UPDATE tasks: User B berhasil mengubah % baris', v_count;
+    RAISE NOTICE 'GAGAL: isolasi UPDATE tasks (User B mengubah % baris)', v_count;
+    RAISE EXCEPTION 'GAGAL: isolasi UPDATE tasks (User B mengubah % baris)', v_count;
   END IF;
 
   DELETE FROM public.tasks WHERE id = v_task_a;
   GET DIAGNOSTICS v_count = ROW_COUNT;
   IF v_count <> 0 THEN
-    RAISE EXCEPTION 'Gagal isolasi DELETE tasks: User B berhasil menghapus % baris', v_count;
+    RAISE NOTICE 'GAGAL: isolasi DELETE tasks (User B menghapus % baris)', v_count;
+    RAISE EXCEPTION 'GAGAL: isolasi DELETE tasks (User B menghapus % baris)', v_count;
   END IF;
-  RAISE NOTICE 'OK 4: User B tidak dapat UPDATE atau DELETE task milik User A.';
+  RAISE NOTICE 'LULUS: 4. User B tidak dapat UPDATE atau DELETE task milik User A.';
 
   -- User B tidak boleh menyisipkan task_subtasks ke task_id milik User A (meski memakai user_id = User B)
   BEGIN
     INSERT INTO public.task_subtasks (task_id, user_id, title)
     VALUES (v_task_a, v_user_b, 'Subtask Ilegal ke Task Alice');
-    RAISE EXCEPTION 'Gagal pengaman subtask: User B berhasil menyisipkan subtask ke task milik User A';
+    RAISE NOTICE 'GAGAL: pengaman subtask (User B menyisipkan subtask ke task User A)';
+    RAISE EXCEPTION 'GAGAL: pengaman subtask (User B menyisipkan subtask ke task User A)';
   EXCEPTION
     WHEN insufficient_privilege THEN
-      RAISE NOTICE 'OK 5: Policy WITH CHECK menolak User B menyisipkan subtask ke task milik User A.';
+      RAISE NOTICE 'LULUS: 5. Policy WITH CHECK menolak User B menyisipkan subtask ke task milik User A.';
   END;
 
   -- User B tidak boleh menyisipkan task atas nama User A
   BEGIN
     INSERT INTO public.tasks (user_id, title)
     VALUES (v_user_a, 'Task Palsu Atas Nama Alice');
-    RAISE EXCEPTION 'Gagal isolasi INSERT tasks: User B berhasil membuat task atas nama User A';
+    RAISE NOTICE 'GAGAL: isolasi INSERT tasks (User B membuat task atas nama User A)';
+    RAISE EXCEPTION 'GAGAL: isolasi INSERT tasks (User B membuat task atas nama User A)';
   EXCEPTION
     WHEN insufficient_privilege THEN
-      RAISE NOTICE 'OK 6: Policy WITH CHECK menolak User B membuat task atas nama User A.';
+      RAISE NOTICE 'LULUS: 6. Policy WITH CHECK menolak User B membuat task atas nama User A.';
   END;
 
   RESET ROLE;

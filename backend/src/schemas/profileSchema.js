@@ -15,7 +15,8 @@ export const updateProfileSchema = z
       .string()
       .trim()
       .min(1, 'display_name cannot be empty')
-      .max(100, 'display_name must be at most 100 characters')
+      .max(80, 'display_name must be at most 80 characters')
+      .nullable()
       .optional(),
     timezone: z
       .string()

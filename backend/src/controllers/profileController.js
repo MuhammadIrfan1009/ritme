@@ -15,7 +15,7 @@ export async function handleGetProfile(req, res, next) {
 
 export async function handlePatchProfile(req, res, next) {
   try {
-    const parsed = updateProfileSchema.safeParse(req.body);
+    const parsed = updateProfileSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       const err = new Error(
         parsed.error.issues.map((issue) => issue.message).join('; ')

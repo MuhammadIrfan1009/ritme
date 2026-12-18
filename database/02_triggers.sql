@@ -1,8 +1,8 @@
 -- RITME - 02_triggers.sql
 -- Jalankan setelah 01_schema.sql di Supabase SQL Editor.
 
--- 1. Trigger helper: perbarui kolom updated_at otomatis
-CREATE OR REPLACE FUNCTION public.handle_updated_at()
+-- 1. Fungsi umum updated_at (bagian 10.2)
+CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = ''
@@ -13,23 +13,23 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_profiles_updated_at ON public.profiles;
-CREATE TRIGGER trg_profiles_updated_at
+DROP TRIGGER IF EXISTS trg_profiles_upd ON public.profiles;
+CREATE TRIGGER trg_profiles_upd
   BEFORE UPDATE ON public.profiles
   FOR EACH ROW
-  EXECUTE FUNCTION public.handle_updated_at();
+  EXECUTE FUNCTION public.set_updated_at();
 
-DROP TRIGGER IF EXISTS trg_tasks_updated_at ON public.tasks;
-CREATE TRIGGER trg_tasks_updated_at
+DROP TRIGGER IF EXISTS trg_tasks_upd ON public.tasks;
+CREATE TRIGGER trg_tasks_upd
   BEFORE UPDATE ON public.tasks
   FOR EACH ROW
-  EXECUTE FUNCTION public.handle_updated_at();
+  EXECUTE FUNCTION public.set_updated_at();
 
-DROP TRIGGER IF EXISTS trg_task_subtasks_updated_at ON public.task_subtasks;
-CREATE TRIGGER trg_task_subtasks_updated_at
+DROP TRIGGER IF EXISTS trg_subtasks_upd ON public.task_subtasks;
+CREATE TRIGGER trg_subtasks_upd
   BEFORE UPDATE ON public.task_subtasks
   FOR EACH ROW
-  EXECUTE FUNCTION public.handle_updated_at();
+  EXECUTE FUNCTION public.set_updated_at();
 
 -- 2. Trigger auth.users: buat baris profiles otomatis saat user baru terdaftar
 CREATE OR REPLACE FUNCTION public.handle_new_user()
@@ -41,12 +41,15 @@ AS $$
 DECLARE
   v_display_name text;
 BEGIN
-  v_display_name := COALESCE(
-    NULLIF(pg_catalog.btrim(NEW.raw_user_meta_data ->> 'display_name'), ''),
-    NULLIF(pg_catalog.btrim(NEW.raw_user_meta_data ->> 'full_name'), ''),
-    NULLIF(pg_catalog.btrim(NEW.raw_user_meta_data ->> 'name'), ''),
-    NULLIF(pg_catalog.split_part(COALESCE(NEW.email, ''), '@', 1), ''),
-    'User'
+  v_display_name := pg_catalog.left(
+    COALESCE(
+      NULLIF(pg_catalog.btrim(NEW.raw_user_meta_data ->> 'display_name'), ''),
+      NULLIF(pg_catalog.btrim(NEW.raw_user_meta_data ->> 'full_name'), ''),
+      NULLIF(pg_catalog.btrim(NEW.raw_user_meta_data ->> 'name'), ''),
+      NULLIF(pg_catalog.split_part(COALESCE(NEW.email, ''), '@', 1), ''),
+      'User'
+    ),
+    80
   );
 
   INSERT INTO public.profiles (id, display_name)
@@ -71,9 +74,9 @@ SET search_path = ''
 AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    IF NEW.status = 'completed' AND NEW.completed_at IS NULL THEN
+    IF NEW.status = 'completed' THEN
       NEW.completed_at := pg_catalog.now();
-    ELSIF NEW.status <> 'completed' THEN
+    ELSE
       NEW.completed_at := NULL;
     END IF;
     RETURN NEW;
@@ -84,6 +87,8 @@ BEGIN
       NEW.completed_at := pg_catalog.now();
     ELSIF NEW.status <> 'completed' AND OLD.status = 'completed' THEN
       NEW.completed_at := NULL;
+    ELSE
+      NEW.completed_at := OLD.completed_at;
     END IF;
     RETURN NEW;
   END IF;
