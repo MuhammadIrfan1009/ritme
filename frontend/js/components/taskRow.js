@@ -1,10 +1,11 @@
-import { createIcon } from './icons.js';
+import { icon } from './icons.js';
 import { openModal } from './modal.js';
 import {
   formatCompletedRelative,
   formatDueDateLabel,
   getCategoryLabel,
   getPriorityLabel,
+  PRIORITY_SHORT_LABELS,
 } from '../utils/taskPresenter.js';
 
 const STATUS_OPTIONS = [
@@ -37,7 +38,7 @@ export function createTaskRow(
   const circle = document.createElement('span');
   circle.className = 'task-check-circle';
   if (isCompleted) {
-    circle.appendChild(createIcon('check', { className: 'icon-check-sm' }));
+    circle.appendChild(icon('check', { size: 14, strokeWidth: 2 }));
   }
   checkBtn.appendChild(circle);
 
@@ -66,10 +67,11 @@ export function createTaskRow(
   const metaEl = document.createElement('span');
   metaEl.className = 'task-row-meta';
 
-  // Category chip
+  // Category chip with tint class
+  const catKey = task.category || 'lainnya';
   const catChip = document.createElement('span');
-  catChip.className = 'task-chip';
-  catChip.textContent = getCategoryLabel(task.category);
+  catChip.className = `task-chip task-chip-cat-${catKey}`;
+  catChip.textContent = getCategoryLabel(catKey);
   metaEl.appendChild(catChip);
 
   // Due date chip OR completed relative label
@@ -88,12 +90,16 @@ export function createTaskRow(
     }
   }
 
-  // Priority flag icon with aria-label
+  // Priority flag icon + visible short text
+  const prioKey = task.priority || 'medium';
   const prioWrap = document.createElement('span');
-  prioWrap.className = `task-priority task-priority-${task.priority || 'medium'}`;
-  prioWrap.setAttribute('aria-label', getPriorityLabel(task.priority));
-  prioWrap.title = getPriorityLabel(task.priority);
-  prioWrap.appendChild(createIcon('flag', { className: 'icon-meta' }));
+  prioWrap.className = `task-priority task-priority-${prioKey}`;
+  prioWrap.setAttribute('aria-label', getPriorityLabel(prioKey));
+  prioWrap.title = getPriorityLabel(prioKey);
+  prioWrap.appendChild(icon('flag', { size: 15 }));
+  const prioText = document.createElement('span');
+  prioText.textContent = PRIORITY_SHORT_LABELS[prioKey] || prioKey;
+  prioWrap.appendChild(prioText);
   metaEl.appendChild(prioWrap);
 
   // In-progress chip (only when in_progress)
@@ -119,7 +125,7 @@ export function createTaskRow(
   moreBtn.type = 'button';
   moreBtn.className = 'icon-btn task-more-btn';
   moreBtn.setAttribute('aria-label', 'Opsi tugas');
-  moreBtn.appendChild(createIcon('more'));
+  moreBtn.textContent = '⋯';
 
   moreBtn.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -159,7 +165,7 @@ function openTaskActionSheet(task, { triggerEl, onStatusSelect, onEdit, onDelete
     btn.appendChild(label);
 
     if (task.status === opt.value) {
-      btn.appendChild(createIcon('check', { className: 'icon-meta' }));
+      btn.appendChild(icon('check', { size: 16 }));
     }
 
     btn.addEventListener('click', () => {

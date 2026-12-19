@@ -1,63 +1,124 @@
 :root {
-  /* Mono-Styled Palette */
-  --bg: #09090B;
-  --surface: #0F0F11;
-  --elevated: #18181B;
-  --border: #27272A;
-  --border-strong: #3F3F46;
+  /* Typography — Inter (400..800), Calm Focus scale */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-h1: 34px;
+  --lh-h1: 1.1;
+  --text-h2: 22px;
+  --text-body: 15px;
+  --text-ui: 14px;
+  --text-meta: 13px;
+  --text-badge: 12px;
+  --text-micro: 11px;
 
-  --text: #FAFAFA;
-  --text-muted: #A1A1AA;
-  --text-subtle: #8B8B94;
-
-  /* Monochrome Primary Action */
-  --primary: #FAFAFA;
-  --primary-hover: #E4E4E7;
-  --primary-pressed: #D4D4D8;
-  --primary-text: #09090B;
-
-  /* Semantic Status Colors (text, icon, dot, error border only) */
-  --success: #00BA7C;
-  --warning: #FFD400;
-  --danger: #F4212E;
-
-  /* Overlays */
-  --hover-overlay: rgba(250, 250, 250, 0.04);
-  --hover-overlay-strong: rgba(250, 250, 250, 0.08);
-  --backdrop-modal: rgba(0, 0, 0, 0.65);
-
-  /* Typography */
-  --font-sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --text-xs: 0.75rem;    /* 12px */
-  --text-sm: 0.875rem;   /* 14px */
-  --text-base: 1rem;     /* 16px */
-  --text-lg: 1.25rem;    /* 20px */
-  --text-xl: 1.5rem;     /* 24px */
-
-  /* Spacing (multiples of 4px) */
-  --space-1: 0.25rem;    /* 4px */
-  --space-2: 0.5rem;     /* 8px */
-  --space-3: 0.75rem;    /* 12px */
-  --space-4: 1rem;       /* 16px */
-  --space-5: 1.25rem;    /* 20px */
-  --space-6: 1.5rem;     /* 24px */
-  --space-8: 2rem;       /* 32px */
+  /* Spacing scale (4, 8, 12, 16, 24, 32, 40, 48 px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
 
   /* Radii */
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-lg: 12px;
-  --radius-full: 9999px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
 
-  /* Control Heights & Focus */
-  --control-height: 36px;
+  /* Control Heights & Layout */
+  --control-height: 44px;
+  --control-height-lg: 48px;
   --touch-target-min: 44px;
-  --focus-ring: 2px solid #FAFAFA;
-  --bottom-nav-height: 56px;
+  --bottom-nav-height: 64px;
 }
 
-@media (max-width: 767px), (pointer: coarse) {
+@media (max-width: 767px) {
   :root {
-    --control-height: 44px;
+    --text-h1: 28px;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-outer: #060708;
+  --bg-panel: #101216;
+  --bg-card: #171A20;
+  --bg-card-hi: #1E222A;
+  --border: #262A33;
+  --border-input: #5A606C;
+  --track: #262A33;
+  --text: #ECEEF1;
+  --text-sub: #8D94A0;
+  --accent: #8B7CFF;
+  --on-accent: #0E0F13;
+  --accent-soft: rgba(139, 124, 255, 0.16);
+  --accent-text: #A99FFF;
+  --danger: #FF7A7A;
+  --success: #3FD0A0;
+  --warning: #F5B14A;
+  --cat-akademik: #6AB0FF;
+  --cat-pekerjaan: #F5B14A;
+  --cat-personal: #3FD0A0;
+  --cat-lainnya: #A0A7B4;
+  --focus-ring: #8B7CFF;
+  --tint: 16%;
+  --google-bg: #131314;
+  --google-border: #8E918F;
+  --google-text: #E3E3E3;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow-pop: none;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-outer: #E9E7E1;
+  --bg-panel: #F7F6F2;
+  --bg-card: #FFFFFF;
+  --bg-card-hi: #EFEDE6;
+  --border: #DAD7CE;
+  --border-input: #8C8A82;
+  --track: #E3E0D8;
+  --text: #17181C;
+  --text-sub: #5E6472;
+  --accent: #5B49E0;
+  --on-accent: #FFFFFF;
+  --accent-soft: rgba(91, 73, 224, 0.10);
+  --accent-text: #4A39CC;
+  --danger: #C62A2A;
+  --success: #0F7F5E;
+  --warning: #A86400;
+  --cat-akademik: #1F6FD6;
+  --cat-pekerjaan: #A86400;
+  --cat-personal: #0F7F5E;
+  --cat-lainnya: #5E6472;
+  --focus-ring: #5B49E0;
+  --tint: 12%;
+  --google-bg: #FFFFFF;
+  --google-border: #747775;
+  --google-text: #1F1F1F;
+  --overlay: rgba(23, 24, 28, 0.4);
+  --shadow-pop: 0 8px 30px rgba(23, 24, 28, 0.12);
+}
+
+/* Smooth theme switch (only active when toggled, never on initial load) */
+:root.theme-transitioning,
+:root.theme-transitioning *,
+:root.theme-transitioning *::before,
+:root.theme-transitioning *::after {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease,
+    fill 250ms ease,
+    stroke 250ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root.theme-transitioning,
+  :root.theme-transitioning *,
+  :root.theme-transitioning *::before,
+  :root.theme-transitioning *::after {
+    transition: none !important;
   }
 }

@@ -174,7 +174,7 @@ export async function render(container, ctx) {
           description: 'Tugas tanpa tenggat tersedia di halaman Semua Tugas.',
           actionLabel: 'Tambah tugas',
           onAction: () => openTaskForm(),
-          iconName: 'upcoming',
+          iconName: 'cal',
         })
       );
       return;

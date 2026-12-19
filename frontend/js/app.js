@@ -2,38 +2,48 @@ import { requireAuth, logout } from './auth/session.js';
 import { get as getProfile } from './api/profile.js';
 import { get as getStats } from './api/stats.js';
 import { createRouter } from './router.js';
-import { createIcon } from './components/icons.js';
+import { icon } from './components/icons.js';
 import { openDrawer, setOverlayStateListener } from './components/modal.js';
 import { openTaskForm } from './components/taskForm.js';
+import { createThemeIconToggle } from './components/themeToggle.js';
 import { showToast } from './components/toast.js';
 import { createErrorState } from './components/states.js';
 import { todayInTimezone } from './utils/date.js';
 import { getErrorMessage } from './utils/errors.js';
 import { emit, subscribe } from './utils/events.js';
+import { initThemeListeners } from './utils/theme.js';
 
 const SIDEBAR_ITEMS = [
-  { id: 'dashboard', hash: '#/dashboard', label: 'Beranda', icon: 'dashboard' },
-  { id: 'today', hash: '#/today', label: 'Hari Ini', icon: 'today' },
-  { id: 'upcoming', hash: '#/upcoming', label: 'Mendatang', icon: 'upcoming' },
-  { id: 'tasks', hash: '#/tasks', label: 'Semua', icon: 'tasks' },
-  { id: 'completed', hash: '#/completed', label: 'Selesai', icon: 'completed' },
-  { id: 'stats', hash: '#/stats', label: 'Statistik', icon: 'stats' },
-  { id: 'ai', hash: '#/ai', label: 'Asisten AI', icon: 'ai' },
-  { id: 'settings', hash: '#/settings', label: 'Pengaturan', icon: 'settings' },
+  { id: 'dashboard', hash: '#/dashboard', label: 'Beranda', icon: 'home' },
+  { id: 'today', hash: '#/today', label: 'Hari Ini', icon: 'sun' },
+  { id: 'upcoming', hash: '#/upcoming', label: 'Mendatang', icon: 'cal' },
+  { id: 'tasks', hash: '#/tasks', label: 'Semua', icon: 'list' },
+  { id: 'completed', hash: '#/completed', label: 'Selesai', icon: 'check' },
+  { id: 'stats', hash: '#/stats', label: 'Statistik', icon: 'chart' },
+  {
+    id: 'ai',
+    hash: null,
+    label: 'Asisten AI',
+    icon: 'spark',
+    disabled: true,
+    badge: 'Segera hadir',
+    title: 'AI Assistant (segera hadir)',
+  },
+  { id: 'settings', hash: '#/settings', label: 'Pengaturan', icon: 'gear' },
 ];
 
 const BOTTOM_TAB_ITEMS = [
-  { id: 'dashboard', hash: '#/dashboard', label: 'Beranda', icon: 'dashboard' },
-  { id: 'today', hash: '#/today', label: 'Hari Ini', icon: 'today' },
-  { id: 'upcoming', hash: '#/upcoming', label: 'Mendatang', icon: 'upcoming' },
-  { id: 'tasks', hash: '#/tasks', label: 'Semua', icon: 'tasks' },
-  { id: 'completed', hash: '#/completed', label: 'Selesai', icon: 'completed' },
+  { id: 'dashboard', hash: '#/dashboard', label: 'Beranda', icon: 'home' },
+  { id: 'today', hash: '#/today', label: 'Hari Ini', icon: 'sun' },
+  { id: 'upcoming', hash: '#/upcoming', label: 'Mendatang', icon: 'cal' },
+  { id: 'tasks', hash: '#/tasks', label: 'Semua', icon: 'list' },
+  { id: 'completed', hash: '#/completed', label: 'Selesai', icon: 'check' },
 ];
 
 const DRAWER_ITEMS = [
-  { hash: '#/stats', label: 'Statistik', icon: 'stats' },
-  { hash: '#/ai', label: 'Asisten AI', icon: 'ai', badge: 'Segera hadir' },
-  { hash: '#/settings', label: 'Pengaturan', icon: 'settings' },
+  { hash: '#/stats', label: 'Statistik', icon: 'chart' },
+  { label: 'Asisten AI', icon: 'spark', disabled: true, badge: 'Segera hadir' },
+  { hash: '#/settings', label: 'Pengaturan', icon: 'gear' },
 ];
 
 const bottomTabRegistry = new Map();
@@ -67,24 +77,38 @@ function buildNavLinks() {
 
   sidebarNav.replaceChildren();
   for (const item of SIDEBAR_ITEMS) {
-    const link = document.createElement('a');
-    link.href = item.hash;
-    link.className = 'nav-item';
-    link.dataset.route = item.hash;
-    link.dataset.icon = item.icon;
-    link.setAttribute('aria-label', item.label);
-    link.title = item.label;
+    const isDisabled = Boolean(item.disabled);
+    const el = document.createElement(isDisabled ? 'div' : 'a');
+    el.className = 'nav-item';
+    el.dataset.icon = item.icon;
+    el.setAttribute('aria-label', item.label);
+    el.title = item.title || item.label;
+
+    if (isDisabled) {
+      el.setAttribute('aria-disabled', 'true');
+    } else {
+      el.href = item.hash;
+      el.dataset.route = item.hash;
+    }
 
     const iconSlot = document.createElement('span');
     iconSlot.className = 'tab-icon-wrap';
-    iconSlot.appendChild(createIcon(item.icon));
+    iconSlot.appendChild(icon(item.icon, { size: 20 }));
 
     const label = document.createElement('span');
     label.className = 'nav-label';
     label.textContent = item.label;
 
-    link.append(iconSlot, label);
-    sidebarNav.appendChild(link);
+    el.append(iconSlot, label);
+
+    if (item.badge) {
+      const badge = document.createElement('span');
+      badge.className = 'nav-soon-badge';
+      badge.textContent = item.badge;
+      el.appendChild(badge);
+    }
+
+    sidebarNav.appendChild(el);
   }
 
   bottomNav.replaceChildren();
@@ -100,14 +124,19 @@ function buildNavLinks() {
 
     const iconWrap = document.createElement('span');
     iconWrap.className = 'tab-icon-wrap';
-    iconWrap.appendChild(createIcon(item.icon, { filled: false }));
+    iconWrap.appendChild(icon(item.icon, { size: 22 }));
 
     const badgeEl = document.createElement('span');
     badgeEl.className = 'tab-badge';
     badgeEl.hidden = true;
 
     iconWrap.appendChild(badgeEl);
-    link.appendChild(iconWrap);
+
+    const labelEl = document.createElement('span');
+    labelEl.className = 'bottom-nav-label';
+    labelEl.textContent = item.label;
+
+    link.append(iconWrap, labelEl);
     bottomNav.appendChild(link);
 
     bottomTabRegistry.set(item.id, {
@@ -129,10 +158,6 @@ function updateActiveNav(activeHash) {
     } else {
       link.removeAttribute('aria-current');
     }
-    const iconWrap = link.querySelector('.tab-icon-wrap');
-    if (iconWrap) {
-      iconWrap.replaceChildren(createIcon(link.dataset.icon, { filled: isActive }));
-    }
   }
 
   for (const entry of bottomTabRegistry.values()) {
@@ -142,30 +167,23 @@ function updateActiveNav(activeHash) {
     } else {
       entry.link.removeAttribute('aria-current');
     }
-    const oldSvg = entry.iconWrap.querySelector('svg');
-    const newSvg = createIcon(entry.iconName, { filled: isActive });
-    if (oldSvg) {
-      entry.iconWrap.replaceChild(newSvg, oldSvg);
-    } else {
-      entry.iconWrap.prepend(newSvg);
-    }
   }
 }
 
 function setupActionButtons(ctxGetter) {
   const sidebarAddBtn = document.getElementById('sidebar-add-btn');
+  const headerAddBtn = document.getElementById('header-add-btn');
   const fabAddBtn = document.getElementById('fab-add-btn');
-  const sidebarLogoutBtn = document.getElementById('sidebar-logout-btn');
   const mobileDrawerBtn = document.getElementById('mobile-drawer-btn');
 
   if (sidebarAddBtn) {
-    sidebarAddBtn.prepend(createIcon('plus'));
+    sidebarAddBtn.prepend(icon('plus', { size: 18 }));
+  }
+  if (headerAddBtn) {
+    headerAddBtn.prepend(icon('plus', { size: 18 }));
   }
   if (fabAddBtn) {
-    fabAddBtn.replaceChildren(createIcon('plus'));
-  }
-  if (sidebarLogoutBtn) {
-    sidebarLogoutBtn.prepend(createIcon('logout'));
+    fabAddBtn.replaceChildren(icon('plus', { size: 22 }));
   }
 
   setOverlayStateListener((isOpen) => {
@@ -179,15 +197,8 @@ function setupActionButtons(ctxGetter) {
   };
 
   sidebarAddBtn?.addEventListener('click', handleAddClick);
+  headerAddBtn?.addEventListener('click', handleAddClick);
   fabAddBtn?.addEventListener('click', handleAddClick);
-
-  sidebarLogoutBtn?.addEventListener('click', async () => {
-    try {
-      await logout();
-    } catch (err) {
-      showToast(getErrorMessage(err), 'error');
-    }
-  });
 
   mobileDrawerBtn?.addEventListener('click', () => {
     const { profile, session } = ctxGetter();
@@ -213,41 +224,48 @@ function setupActionButtons(ctxGetter) {
     let drawerHandle = null;
 
     for (const item of DRAWER_ITEMS) {
-      const link = document.createElement('a');
-      link.href = item.hash;
-      link.className = 'drawer-link';
+      const isDisabled = Boolean(item.disabled);
+      const el = document.createElement(isDisabled ? 'div' : 'a');
+      el.className = 'drawer-link';
+      if (isDisabled) {
+        el.setAttribute('aria-disabled', 'true');
+      } else {
+        el.href = item.hash;
+      }
 
       const left = document.createElement('span');
       left.className = 'drawer-link-left';
-      left.appendChild(createIcon(item.icon));
+      left.appendChild(icon(item.icon, { size: 20 }));
 
       const text = document.createElement('span');
       text.textContent = item.label;
       left.appendChild(text);
 
-      link.appendChild(left);
+      el.appendChild(left);
 
       if (item.badge) {
         const badge = document.createElement('span');
-        badge.className = 'badge';
+        badge.className = 'nav-soon-badge';
         badge.textContent = item.badge;
-        link.appendChild(badge);
+        el.appendChild(badge);
       }
 
-      link.addEventListener('click', () => {
-        drawerHandle?.close();
-      });
+      if (!isDisabled) {
+        el.addEventListener('click', () => {
+          drawerHandle?.close();
+        });
+      }
 
-      navList.appendChild(link);
+      navList.appendChild(el);
     }
 
     const logoutBtn = document.createElement('button');
     logoutBtn.type = 'button';
-    logoutBtn.className = 'sidebar-logout-btn';
+    logoutBtn.className = 'drawer-logout-btn';
 
     const logoutLabel = document.createElement('span');
     logoutLabel.textContent = 'Keluar';
-    logoutBtn.append(createIcon('logout'), logoutLabel);
+    logoutBtn.appendChild(logoutLabel);
 
     logoutBtn.addEventListener('click', async () => {
       drawerHandle?.close();
@@ -269,23 +287,28 @@ function setupActionButtons(ctxGetter) {
   });
 }
 
-function renderUserSummary(profile, session) {
+function renderUserSummary(profile) {
   const nameEl = document.getElementById('sidebar-user-name');
-  const emailEl = document.getElementById('sidebar-user-email');
   const sidebarAvatar = document.getElementById('sidebar-avatar');
   const mobileAvatar = document.getElementById('mobile-avatar');
 
   const displayName = profile?.display_name || 'Pengguna';
-  const email = session?.user?.email || '';
   const initial = displayName.charAt(0).toUpperCase() || 'R';
 
   if (nameEl) nameEl.textContent = displayName;
-  if (emailEl) emailEl.textContent = email;
   if (sidebarAvatar) sidebarAvatar.textContent = initial;
   if (mobileAvatar) mobileAvatar.textContent = initial;
 }
 
 async function init() {
+  initThemeListeners();
+
+  const sidebarThemeSlot = document.getElementById('sidebar-theme-slot');
+  if (sidebarThemeSlot) {
+    const toggle = createThemeIconToggle();
+    sidebarThemeSlot.replaceChildren(toggle.element);
+  }
+
   const session = await requireAuth();
   if (!session) return;
 

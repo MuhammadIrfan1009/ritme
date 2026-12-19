@@ -3,10 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#060708" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <script src="/js/theme-init.js"></script>
   <title>Beranda — RITME</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/layout.css" />
@@ -17,8 +24,10 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Navigasi utama">
       <div class="sidebar-top">
-        <a href="#/dashboard" class="sidebar-brand" aria-label="RITME Beranda">
-          <span class="sidebar-brand-text">RITME</span>
+        <a href="#/dashboard" class="sidebar-brand ritme-logo" aria-label="ritme Beranda">
+          <img src="/assets/brand/logo-mark-dark.svg" alt="" width="28" height="28" class="ritme-logo-mark ritme-logo-mark-dark" />
+          <img src="/assets/brand/logo-mark-light.svg" alt="" width="28" height="28" class="ritme-logo-mark ritme-logo-mark-light" />
+          <span class="sidebar-brand-text ritme-logo-text">ritme</span>
         </a>
         <nav id="sidebar-nav" class="sidebar-nav"></nav>
         <button id="sidebar-add-btn" type="button" class="btn btn-primary sidebar-cta" aria-label="Tambah tugas">
@@ -27,31 +36,39 @@
       </div>
 
       <div class="sidebar-footer">
-        <div class="sidebar-user">
+        <div id="sidebar-theme-slot" class="sidebar-theme-slot"></div>
+        <a href="#/settings" class="sidebar-user" aria-label="Buka Pengaturan akun saya">
           <span id="sidebar-avatar" class="user-avatar" aria-hidden="true">R</span>
-          <div class="user-info">
+          <span class="user-info">
             <span id="sidebar-user-name" class="user-name">Memuat...</span>
-            <span id="sidebar-user-email" class="user-sub"></span>
-          </div>
-        </div>
-        <button id="sidebar-logout-btn" type="button" class="sidebar-logout-btn" aria-label="Keluar">
-          <span class="sidebar-logout-label">Keluar</span>
-        </button>
+            <span class="user-sub">Akun saya</span>
+          </span>
+        </a>
       </div>
     </aside>
 
     <div class="main-workspace">
       <div class="feed-column">
         <header class="feed-header">
-          <button
-            id="mobile-drawer-btn"
-            type="button"
-            class="mobile-drawer-trigger"
-            aria-label="Buka menu akun dan navigasi"
-          >
-            <span id="mobile-avatar" class="user-avatar" aria-hidden="true">R</span>
+          <div class="feed-header-left">
+            <button
+              id="mobile-drawer-btn"
+              type="button"
+              class="mobile-drawer-trigger"
+              aria-label="Buka menu akun dan navigasi"
+            >
+              <span id="mobile-avatar" class="user-avatar" aria-hidden="true">R</span>
+            </button>
+            <span class="mobile-brand ritme-logo" aria-hidden="true">
+              <img src="/assets/brand/logo-mark-dark.svg" alt="" width="24" height="24" class="ritme-logo-mark ritme-logo-mark-dark" />
+              <img src="/assets/brand/logo-mark-light.svg" alt="" width="24" height="24" class="ritme-logo-mark ritme-logo-mark-light" />
+              <span class="ritme-logo-text">ritme</span>
+            </span>
+            <h1 id="page-title" class="feed-title">Beranda</h1>
+          </div>
+          <button id="header-add-btn" type="button" class="btn btn-primary header-add-btn" aria-label="Tambah tugas">
+            <span>Tambah tugas</span>
           </button>
-          <h1 id="page-title" class="feed-title">Beranda</h1>
         </header>
 
         <main id="app-content" class="feed-body" tabindex="-1"></main>

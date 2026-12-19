@@ -111,7 +111,31 @@ app.use('/api', (req, res, next) => {
   next(err);
 });
 
-app.use(express.static(frontendDir));
+const STATIC_ASSET_CACHE_RE = /^\/(?:favicon\.ico|assets\/(?:icons|brand)\/)/;
+
+app.get('/favicon.ico', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=604800');
+  res.type('image/x-icon');
+  res.sendFile(path.join(frontendDir, 'favicon.ico'));
+});
+
+app.use(
+  express.static(frontendDir, {
+    setHeaders(res, filePath) {
+      const rel = `/${path.relative(frontendDir, filePath).replace(/\\/g, '/')}`;
+      if (STATIC_ASSET_CACHE_RE.test(rel)) {
+        res.setHeader('Cache-Control', 'public, max-age=604800');
+      }
+    },
+  })
+);
+
+app.use((req, res, next) => {
+  if (/\.(ico|svg|png)$/i.test(req.path)) {
+    return res.status(404).type('text/plain').send('Not Found');
+  }
+  return next();
+});
 
 app.use(errorHandler);
 

@@ -4,7 +4,7 @@ export function render(container) {
   const state = createEmptyState({
     title: 'Asisten AI',
     description: 'Segera hadir',
-    iconName: 'ai',
+    iconName: 'spark',
   });
   container.appendChild(state);
 }

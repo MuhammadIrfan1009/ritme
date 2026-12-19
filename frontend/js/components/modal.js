@@ -1,5 +1,3 @@
-import { createIcon } from './icons.js';
-
 const FOCUSABLE_SELECTOR = [
   'a[href]',
   'button:not([disabled])',
@@ -99,7 +97,7 @@ function createStackedOverlay({
   closeBtn.type = 'button';
   closeBtn.className = 'icon-btn';
   closeBtn.setAttribute('aria-label', 'Tutup');
-  closeBtn.appendChild(createIcon('close'));
+  closeBtn.textContent = '×';
 
   header.append(heading, closeBtn);
 

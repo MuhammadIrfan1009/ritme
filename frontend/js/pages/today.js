@@ -199,7 +199,7 @@ export async function render(container, ctx) {
         createEmptyState({
           title: 'Hari ini kosong',
           description: 'Tidak ada tugas yang jatuh tempo hari ini atau terlambat.',
-          iconName: 'today',
+          iconName: 'sun',
         })
       );
       return;

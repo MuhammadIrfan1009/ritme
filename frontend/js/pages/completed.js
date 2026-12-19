@@ -166,7 +166,7 @@ export async function render(container, ctx) {
         createEmptyState({
           title: 'Belum ada tugas selesai',
           description: 'Tugas yang Anda selesaikan akan tercatat di sini.',
-          iconName: 'completed',
+          iconName: 'check',
         })
       );
       return;

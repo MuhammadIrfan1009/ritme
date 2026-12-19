@@ -1,4 +1,5 @@
 import * as profileApi from '../api/profile.js';
+import { createThemeToggle } from '../components/themeToggle.js';
 import { showToast } from '../components/toast.js';
 import { setButtonLoading } from '../utils/dom.js';
 import { getErrorMessage, getValidationFieldErrors } from '../utils/errors.js';
@@ -28,9 +29,13 @@ export function render(container, ctx) {
   }
   ctx.signal?.addEventListener('abort', onCtxAbort);
 
+  let themeToggleHandle = null;
+
   pageCleanup = () => {
     controller.abort();
     ctx.signal?.removeEventListener('abort', onCtxAbort);
+    themeToggleHandle?.destroy();
+    themeToggleHandle = null;
   };
 
   let initialName = ctx.profile?.display_name || '';
@@ -124,6 +129,22 @@ export function render(container, ctx) {
   form.append(emailField, nameField, tzField, saveBtn);
   card.appendChild(form);
 
+  // Theme section
+  const themeSection = document.createElement('section');
+  themeSection.className = 'settings-card';
+  themeSection.setAttribute('aria-label', 'Tampilan tema');
+
+  const themeTitle = document.createElement('h2');
+  themeTitle.className = 'state-title';
+  themeTitle.textContent = 'Tema tampilan';
+
+  const themeDesc = document.createElement('p');
+  themeDesc.className = 'state-desc';
+  themeDesc.textContent = 'Pilih tema terang, gelap, atau ikuti pengaturan perangkat.';
+
+  themeToggleHandle = createThemeToggle();
+  themeSection.append(themeTitle, themeDesc, themeToggleHandle.element);
+
   // Logout section
   const dangerSection = document.createElement('section');
   dangerSection.className = 'settings-card settings-logout-card';
@@ -143,7 +164,7 @@ export function render(container, ctx) {
   logoutBtn.textContent = 'Keluar';
 
   dangerSection.append(logoutTitle, logoutDesc, logoutBtn);
-  container.append(card, dangerSection);
+  container.append(card, themeSection, dangerSection);
 
   let saving = false;
 

@@ -1,4 +1,4 @@
-import { createIcon } from './icons.js';
+import { icon } from './icons.js';
 
 export function createSkeleton(count = 3) {
   const wrap = document.createElement('div');
@@ -23,13 +23,30 @@ export function createSkeleton(count = 3) {
   return wrap;
 }
 
-export function createEmptyState({ title, description, actionLabel, onAction, iconName = 'inbox' } = {}) {
+const VALID_STATE_ICONS = new Set([
+  'home',
+  'list',
+  'sun',
+  'cal',
+  'check',
+  'chart',
+  'gear',
+  'search',
+  'plus',
+  'spark',
+  'clock',
+  'flag',
+  'play',
+]);
+
+export function createEmptyState({ title, description, actionLabel, onAction, iconName = 'list' } = {}) {
   const box = document.createElement('section');
   box.className = 'state-box';
 
+  const resolvedIcon = VALID_STATE_ICONS.has(iconName) ? iconName : 'list';
   const iconWrap = document.createElement('div');
   iconWrap.className = 'state-icon';
-  iconWrap.appendChild(createIcon(iconName));
+  iconWrap.appendChild(icon(resolvedIcon, { size: 24 }));
 
   const heading = document.createElement('h2');
   heading.className = 'state-title';
@@ -63,7 +80,7 @@ export function createErrorState({ title = 'Gagal memuat data', message, onRetry
 
   const iconWrap = document.createElement('div');
   iconWrap.className = 'state-icon state-icon-error';
-  iconWrap.appendChild(createIcon('alert'));
+  iconWrap.appendChild(icon('flag', { size: 24 }));
 
   const heading = document.createElement('h2');
   heading.className = 'state-title';

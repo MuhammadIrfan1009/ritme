@@ -217,7 +217,7 @@ export async function render(container, ctx) {
           description: 'Belum ada tugas. Tambahkan tugas pertama Anda melalui form di atas.',
           actionLabel: 'Tambah tugas pertama',
           onAction: () => openTaskForm({ triggerEl: quickTitleInput }),
-          iconName: 'dashboard',
+          iconName: 'home',
         })
       );
       return;
@@ -320,7 +320,7 @@ export async function render(container, ctx) {
           onAction: () => {
             window.location.hash = '#/today';
           },
-          iconName: 'today',
+          iconName: 'sun',
         })
       );
       return;

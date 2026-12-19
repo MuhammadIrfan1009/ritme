@@ -3,17 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#060708" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <script src="/js/theme-init.js"></script>
   <title>Masuk — RITME</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
 </head>
 <body>
   <main class="page-center">
     <section class="card" aria-labelledby="login-title">
-      <h1 id="login-title" class="brand">RITME</h1>
+      <div class="ritme-logo ritme-logo-auth">
+        <img src="/assets/brand/logo-mark-dark.svg" alt="" width="28" height="28" class="ritme-logo-mark ritme-logo-mark-dark" />
+        <img src="/assets/brand/logo-mark-light.svg" alt="" width="28" height="28" class="ritme-logo-mark ritme-logo-mark-light" />
+        <span class="ritme-logo-text">ritme</span>
+      </div>
+      <h1 id="login-title" class="brand">Masuk ke RITME</h1>
       <p class="subtitle">Masuk ke akun produktivitas pribadi Anda.</p>
 
       <div id="alert" class="alert" role="alert" aria-live="polite" hidden></div>
@@ -52,8 +64,9 @@
 
       <div class="divider">atau</div>
 
-      <button id="google-btn" type="button" class="btn btn-secondary">
-        Masuk dengan Google
+      <button id="google-btn" type="button" class="btn btn-google">
+        <img src="/assets/brand/google-g.svg" alt="" width="20" height="20" class="google-icon" />
+        <span>Masuk dengan Google</span>
       </button>
 
       <div class="links-row">

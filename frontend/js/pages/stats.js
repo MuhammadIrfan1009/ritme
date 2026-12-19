@@ -155,7 +155,7 @@ export async function render(container, ctx) {
           description: 'Tambahkan tugas pertama Anda untuk melihat ringkasan progres.',
           actionLabel: 'Tambah tugas',
           onAction: () => openTaskForm(),
-          iconName: 'stats',
+          iconName: 'chart',
         })
       );
       return;

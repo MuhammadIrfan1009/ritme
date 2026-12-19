@@ -1,5 +1,5 @@
 import * as tasksApi from '../api/tasks.js';
-import { createIcon } from '../components/icons.js';
+import { icon } from '../components/icons.js';
 import { openModal } from '../components/modal.js';
 import { performStatusChange, performTaskDelete } from '../utils/taskActions.js';
 import { createEmptyState, createErrorState, createSkeleton } from '../components/states.js';
@@ -128,7 +128,7 @@ export async function render(container, ctx) {
 
   const searchIconWrap = document.createElement('span');
   searchIconWrap.className = 'search-icon';
-  searchIconWrap.appendChild(createIcon('search', { className: 'icon-meta' }));
+  searchIconWrap.appendChild(icon('search', { size: 18 }));
 
   const searchInput = document.createElement('input');
   searchInput.type = 'search';
@@ -150,7 +150,7 @@ export async function render(container, ctx) {
   filterBadge.className = 'filter-count-badge';
   filterBadge.hidden = true;
 
-  filterBtn.append(createIcon('filter', { className: 'icon-meta' }), filterBtnLabel, filterBadge);
+  filterBtn.append(filterBtnLabel, filterBadge);
   controlsRow.append(searchBox, filterBtn);
 
   const activeFiltersWrap = document.createElement('div');
@@ -360,7 +360,7 @@ export async function render(container, ctx) {
             description: 'Tambahkan tugas pertama Anda untuk mulai mengatur ritme kerja.',
             actionLabel: 'Tambah tugas pertama',
             onAction: () => openTaskForm({ triggerEl: composerInput }),
-            iconName: 'tasks',
+            iconName: 'list',
           })
         );
       }

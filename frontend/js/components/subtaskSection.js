@@ -1,6 +1,6 @@
 import * as tasksApi from '../api/tasks.js';
 import * as subtasksApi from '../api/subtasks.js';
-import { createIcon } from './icons.js';
+import { icon } from './icons.js';
 import { createErrorState, createSkeleton } from './states.js';
 import { showToast } from './toast.js';
 import { getErrorMessage } from '../utils/errors.js';
@@ -276,7 +276,7 @@ export function createSubtaskSection({ taskId }) {
       const circle = document.createElement('span');
       circle.className = 'task-check-circle';
       if (subtask.is_done) {
-        circle.appendChild(createIcon('check', { className: 'icon-check-sm' }));
+        circle.appendChild(icon('check', { size: 14, strokeWidth: 2 }));
       }
       checkBtn.appendChild(circle);
       checkBtn.addEventListener('click', () => handleToggleDone(subtask));
@@ -304,7 +304,7 @@ export function createSubtaskSection({ taskId }) {
       delBtn.className = 'icon-btn subtask-delete-btn';
       delBtn.disabled = isPending;
       delBtn.setAttribute('aria-label', `Hapus subtugas: ${subtask.title}`);
-      delBtn.appendChild(createIcon('close', { className: 'icon-meta' }));
+      delBtn.textContent = '×';
       delBtn.addEventListener('click', () => handleDelete(subtask));
 
       row.append(checkBtn, titleInput, delBtn);
