@@ -1,40 +1,31 @@
-# RITME — Panduan UI & Design Tokens
+# RITME — Panduan UI & Design Tokens (Mono-Styled)
 
-> **Catatan Perubahan Palet:** Palet diubah dari dokumen perencanaan 13.1 atas arahan founder: aksen ungu `#8B7CFF` diganti biru `#1D9BF0`, dan warna warning diselaraskan ke `#FFD400`. Hanya palet warna yang mengikuti gaya X (*Lights Out*); struktur dan istilah mengikuti kebutuhan aplikasi **to-do list**.
+> **Catatan Perubahan Palet:** Arah visual diperbarui mengikuti gaya *mono-styled* (referensi Figma UI Kit kompatibel Shadcn UI) untuk tampilan aplikasi to-do yang bersih dan bebas dekorasi berlebih. Arahan warna X (#000000 / biru `#1D9BF0`) dan palet awal 13.1 (`#8B7CFF`) **digantikan** oleh palet monokrom berikut.
 
 ## 1. Design Tokens (`frontend/css/tokens.css`)
 
 | Token | Nilai | Penggunaan |
 |---|---|---|
-| `--color-bg` | `#000000` | Latar utama, top bar, bottom tab bar |
-| `--color-surface` | `#16181C` | Kartu, modal, toast, state box |
-| `--color-elevated` | `#202327` | Input, badge, avatar latar |
-| `--color-text` | `#E7E9EA` | Teks utama, tab aktif |
-| `--color-text-secondary` | `#71767B` | Teks sekunder di atas `#000000` (rasio `4.58:1`) |
-| `--color-text-subtle` | `#8B98A5` | Teks kecil di atas `surface` (`6.04:1`) dan `elevated` (`5.36:1`) |
-| `--color-border` | `#2F3336` | Garis pemisah tipis `1px` |
-| `--color-accent` | `#1D9BF0` | Tombol utama, FAB, badge tab, focus ring |
-| `--color-accent-hover` | `#1A8CD8` | State hover aksen |
-| `--color-accent-pressed` | `#1A7FC4` | State pressed aksen |
-| `--color-on-accent` | `#000000` | Teks di atas tombol aksen (`7.00:1` normal, `5.79:1` hover, `4.88:1` pressed) |
-| `--color-success` | `#00BA7C` | Status selesai & notifikasi sukses |
-| `--color-warning` | `#FFD400` | Prioritas sedang & peringatan |
-| `--color-danger` | `#F4212E` | Terlambat, prioritas tinggi, aksi hapus/keluar |
-| `--color-hover-overlay` | `rgba(231, 233, 234, 0.03)` | Hover baris/kartu |
-| `--color-hover-overlay-strong` | `rgba(231, 233, 234, 0.10)` | Hover item navigasi & tombol ikon |
-| `--color-backdrop-modal` | `rgba(91, 112, 131, 0.4)` | Backdrop modal & drawer |
+| `--bg` | `#09090B` | Latar utama aplikasi |
+| `--surface` | `#0F0F11` | Panel, kartu, modal, toast, baris tugas |
+| `--elevated` | `#18181B` | Kontrol sekunder, item navigasi aktif, wadah segmented |
+| `--border` | `#27272A` | Border `1px` panel, kartu, input, pemisah baris |
+| `--border-strong` | `#3F3F46` | Border penekanan & hover kontrol |
+| `--text` | `#FAFAFA` | Teks utama, ikon aktif, fokus ring (`outline: 2px solid #FAFAFA`) |
+| `--text-muted` | `#A1A1AA` | Teks sekunder & label metadata (`7.47:1` di atas `--surface`) |
+| `--text-subtle` | `#8B8B94` | Teks tersier (`5.67:1` di atas `--surface`, `5.25:1` di atas `--elevated`) |
+| `--primary` / `--primary-text` | `#FAFAFA` / `#09090B` | Tombol aksi utama monokrom (`19.06:1`) |
+| `--success` / `--warning` / `--danger` | `#00BA7C` / `#FFD400` / `#F4212E` | Hanya untuk makna status (titik, teks, ikon, border error) |
 
-**Catatan Kontras:** Teks sekunder `#71767B` di atas `#16181C` (`3.88:1`) dan `#202327` (`3.44:1`) hanya memenuhi WCAG AA teks besar; untuk teks kecil di atas `surface`/`elevated` gunakan `--color-text-subtle` (`#8B98A5`: `6.04:1` di atas `surface`, `5.36:1` di atas `elevated`, `7.13:1` di atas `#000000`) atau `--color-text` (`#E7E9EA`).
+- **Tipografi & Skala:** `Inter, system-ui, sans-serif`; dasar `14px`; skala `12 / 14 / 16 / 20 / 24 px`; label bobot `500`, judul bobot `600`; jarak kelipatan `4px`.
+- **Radius & Tinggi Kontrol:** `--radius-sm: 6px`, `--radius: 8px`, `--radius-lg: 12px`, `--radius-full: 9999px`; tinggi kontrol `36px` (desktop) dan `44px` (layar sentuh/mobile).
 
 ## 2. Kontrak Router (`frontend/js/router.js`)
 
 - Setiap halaman mengekspor `render(container, ctx)` dan opsional `destroy()`.
-- Router membuat `AbortController` baru tiap navigasi (`ctx.signal`) dan memanggil `abort()` + `destroy()` saat berpindah rute.
-- `render()` dibungkus `try/catch` (error non-abort menampilkan error state *"Coba lagi"*).
-- Gunakan `ctx.isCurrent()` atau `ctx.signal.aborted` sebelum menulis hasil async ke DOM.
+- Router membuat elemen halaman baru per navigasi, menyediakan `ctx.signal` (`AbortController`), membungkus `render()` dalam `try/catch`, dan mengecek `ctx.isCurrent()` sebelum menulis async ke DOM.
 
-## 3. Prinsip Antarmuka To-Do (Langkah 5–7)
+## 3. Prinsip Antarmuka To-Do
 
-- **Unit utama adalah BARIS TUGAS:** lingkaran centang di kiri (target sentuh `>= 44px`, ketuk = selesai/batalkan), judul tugas, dan baris meta (chip kategori, chip tanggal seperti *"Hari ini"* / *"Besok"* / *"Terlambat N hari"* berwarna `--color-danger`, ikon/progres subtask).
-- **Hindari elemen sosial:** tanpa avatar pada tiap baris tugas, tanpa ikon like/repost/share, tanpa tombol *"Post"*, tanpa tab *"For you / Following"*, dan tanpa metrik gaya sosial.
-- **Kepatuhan CSP & Aksesibilitas:** semua data pengguna dirender dengan `textContent` (tanpa `innerHTML`), tanpa inline script/style/event handler, animasi `<= 200ms` dengan `prefers-reduced-motion`, dan fokus selalu terlihat.
+- **Baris tugas:** pemisah `1px`, checkbox bulat (`--radius-full`, terisi `#FAFAFA` dengan centang `#09090B` saat selesai), judul `14px`, metadata `12px` muted, badge outline `1px` tanpa latar berwarna, dan prioritas tinggi saja yang memakai warna semantik (`--danger`).
+- **Larangan:** tanpa gradien, tanpa `box-shadow` dekoratif, tanpa `backdrop-filter`/blur, tanpa glassmorphism, tanpa ubin ikon berwarna, tanpa emoji sebagai ikon, dan transisi hanya `100-150ms` (`background-color`, `border-color`, `opacity`) dengan menghormati `prefers-reduced-motion`.
