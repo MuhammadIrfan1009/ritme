@@ -1,0 +1,122 @@
+@baseUrl = http://localhost:3000
+@token = PASTE_SUPABASE_USER_ACCESS_TOKEN_HERE
+@taskId = PASTE_TASK_UUID_HERE
+
+### ===================================================================
+### SKENARIO GAGAL (VALIDASI & AUTH)
+### ===================================================================
+
+### 1. Tanpa token (harus 401 UNAUTHORIZED)
+GET {{baseUrl}}/api/tasks
+
+### 2. ID bukan UUID (harus 400 VALIDATION_ERROR)
+GET {{baseUrl}}/api/tasks/bukan-uuid
+
+### 3. Field asing (user_id / completed_at) pada POST (harus 400 VALIDATION_ERROR)
+POST {{baseUrl}}/api/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Uji field asing",
+  "user_id": "00000000-0000-0000-0000-000000000000",
+  "completed_at": "2026-01-01T00:00:00Z"
+}
+
+### 4. Category tidak valid (harus 400 VALIDATION_ERROR)
+POST {{baseUrl}}/api/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Uji kategori salah",
+  "category": "hiburan"
+}
+
+### 5. due_date bukan tanggal kalender valid: 2026-02-30 (harus 400 VALIDATION_ERROR)
+POST {{baseUrl}}/api/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Uji tanggal tidak valid",
+  "due_date": "2026-02-30"
+}
+
+### 6. Limit melebihi batas: 999 (harus 400 VALIDATION_ERROR)
+GET {{baseUrl}}/api/tasks?limit=999
+Authorization: Bearer {{token}}
+
+### 7. Sort tidak valid (harus 400 VALIDATION_ERROR)
+GET {{baseUrl}}/api/tasks?sort=title
+Authorization: Bearer {{token}}
+
+### ===================================================================
+### SKENARIO SUKSES
+### ===================================================================
+
+### 8. Buat task baru (harus 201)
+POST {{baseUrl}}/api/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Menyelesaikan laporan praktikum",
+  "description": "Bab 1 sampai 3",
+  "category": "akademik",
+  "priority": "high",
+  "due_date": "2026-12-25"
+}
+
+### 9. Daftar task dengan query q berisi karakter khusus a,b)(% (harus 200)
+GET {{baseUrl}}/api/tasks?q=a,b)(%25&sort=priority&order=desc&page=1&limit=20
+Authorization: Bearer {{token}}
+
+### 10. Filter multi-status (harus 200)
+GET {{baseUrl}}/api/tasks?status=pending,in_progress&sort=due_date&order=asc
+Authorization: Bearer {{token}}
+
+### 11. Detail task + subtasks (harus 200)
+GET {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### 12. Update seluruh task dengan PUT (harus 200)
+PUT {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Laporan praktikum final",
+  "description": "Sudah direvisi",
+  "category": "akademik",
+  "priority": "medium",
+  "status": "in_progress",
+  "due_date": "2026-12-26"
+}
+
+### 13. Ubah status task ke completed (harus 200, completed_at terisi)
+PATCH {{baseUrl}}/api/tasks/{{taskId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "completed"
+}
+
+### 14. Hapus task (harus 200 { id })
+DELETE {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### ===================================================================
+### STATISTIK DASAR (GET /api/stats)
+### Catatan definisi: due_today menghitung task dengan due_date = date
+### dan status <> 'completed' (hanya yang belum selesai).
+### ===================================================================
+
+### 15. Statistik tanpa date (harus 400 VALIDATION_ERROR)
+GET {{baseUrl}}/api/stats
+Authorization: Bearer {{token}}
+
+### 16. Statistik dengan tanggal valid (harus 200)
+GET {{baseUrl}}/api/stats?date=2026-12-19
+Authorization: Bearer {{token}}

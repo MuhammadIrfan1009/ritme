@@ -18,9 +18,9 @@ if (fs.existsSync(rootEnvPath)) {
 
 const envSchema = z.object({
   PORT: z
-    .string({ required_error: 'PORT is required' })
+    .string()
     .trim()
-    .min(1, 'PORT cannot be empty')
+    .default('3000')
     .pipe(z.coerce.number().int().positive('PORT must be a positive integer')),
   SUPABASE_URL: z
     .string({ required_error: 'SUPABASE_URL is required' })
@@ -31,10 +31,13 @@ const envSchema = z.object({
     .string({ required_error: 'SUPABASE_ANON_KEY is required' })
     .trim()
     .min(1, 'SUPABASE_ANON_KEY cannot be empty'),
+  // Optional: only required for future administrative features (e.g., account deletion).
+  // Must NOT be used on user-scoped requests.
   SUPABASE_SERVICE_ROLE_KEY: z
-    .string({ required_error: 'SUPABASE_SERVICE_ROLE_KEY is required' })
+    .string()
     .trim()
-    .min(1, 'SUPABASE_SERVICE_ROLE_KEY cannot be empty'),
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined)),
 });
 
 const parsed = envSchema.safeParse(process.env);

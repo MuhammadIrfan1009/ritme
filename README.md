@@ -32,7 +32,9 @@ Aplikasi produktivitas pribadi berbasis web (HTML5, CSS3, Vanilla JS ES Modules 
    - `PORT`
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
+
+   Variabel opsional:
+   - `SUPABASE_SERVICE_ROLE_KEY` — hanya diperlukan kelak jika ada fitur administratif (mis. hapus akun); **tidak boleh** dipakai pada request pengguna.
 
 3. Jalankan server:
 

@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+!backend/.env.test.example
+backend/.env.test
 
 # Dependencies
 node_modules/
@@ -10,3 +12,7 @@ backend/node_modules/
 # Logs
 *.log
 npm-debug.log*
+
+# Internal AI/PM docs
+docs/AGENT_RULES.md
+docs/RITME*.md
