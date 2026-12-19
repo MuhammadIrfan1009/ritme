@@ -132,11 +132,15 @@ a:hover {
 
 .btn-primary {
   background-color: var(--color-accent);
-  color: #000000;
+  color: var(--color-on-accent);
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--color-accent-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  background-color: var(--color-accent-pressed);
 }
 
 .btn-secondary {

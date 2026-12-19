@@ -2,36 +2,67 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Beranda — RITME</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/tasks.css" />
 </head>
 <body>
-  <header class="app-header">
-    <div class="app-header-inner">
-      <span class="brand">RITME</span>
-      <button id="logout-btn" type="button" class="btn btn-danger" style="width: auto;">
-        Keluar
-      </button>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-top">
+        <a href="#/dashboard" class="sidebar-brand" aria-label="RITME Beranda">
+          <span class="sidebar-brand-text">RITME</span>
+        </a>
+        <nav id="sidebar-nav" class="sidebar-nav"></nav>
+        <button id="sidebar-add-btn" type="button" class="btn btn-primary sidebar-cta" aria-label="Tambah tugas">
+          <span class="sidebar-cta-label">Tambah tugas</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <span id="sidebar-avatar" class="user-avatar" aria-hidden="true">R</span>
+          <div class="user-info">
+            <span id="sidebar-user-name" class="user-name">Memuat...</span>
+            <span id="sidebar-user-email" class="user-sub"></span>
+          </div>
+        </div>
+        <button id="sidebar-logout-btn" type="button" class="sidebar-logout-btn" aria-label="Keluar">
+          <span class="sidebar-logout-label">Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-workspace">
+      <div class="feed-column">
+        <header class="feed-header">
+          <button
+            id="mobile-drawer-btn"
+            type="button"
+            class="mobile-drawer-trigger"
+            aria-label="Buka menu akun dan navigasi"
+          >
+            <span id="mobile-avatar" class="user-avatar" aria-hidden="true">R</span>
+          </button>
+          <h1 id="page-title" class="feed-title">Beranda</h1>
+        </header>
+
+        <main id="app-content" class="feed-body" tabindex="-1"></main>
+      </div>
     </div>
-  </header>
+  </div>
 
-  <main class="app-main">
-    <div id="alert" class="alert" role="alert" aria-live="polite" hidden></div>
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Navigasi bawah"></nav>
 
-    <section class="user-card" aria-labelledby="welcome-heading">
-      <h1 id="welcome-heading" class="brand">
-        Halo, <span id="user-name">Memuat...</span>
-      </h1>
-      <p id="user-email" class="user-meta"></p>
-      <p id="user-timezone" class="user-meta"></p>
-    </section>
-  </main>
+  <button id="fab-add-btn" type="button" class="fab-add" aria-label="Tambah tugas"></button>
 
-  <script type="module" src="/js/pages/index.js"></script>
+  <script type="module" src="/js/app.js"></script>
 </body>
 </html>

@@ -1,16 +1,26 @@
 :root {
-  /* Colors */
+  /* Palette (X Lights Out adapted for RITME To-Do) */
   --color-bg: #000000;
   --color-surface: #16181C;
   --color-elevated: #202327;
   --color-text: #E7E9EA;
   --color-text-secondary: #71767B;
+  --color-text-subtle: #8B98A5;
   --color-border: #2F3336;
-  --color-accent: #8B7CFF;
-  --color-accent-hover: #7A69F5;
+  --color-accent: #1D9BF0;
+  --color-accent-hover: #1A8CD8;
+  --color-accent-pressed: #1A7FC4;
+  --color-on-accent: #000000;
   --color-success: #00BA7C;
-  --color-warning: #F5A524;
+  --color-warning: #FFD400;
   --color-danger: #F4212E;
+  --color-on-danger: #FFFFFF;
+
+  /* Overlays & Backdrops */
+  --color-hover-overlay: rgba(231, 233, 234, 0.03);
+  --color-hover-overlay-strong: rgba(231, 233, 234, 0.10);
+  --color-backdrop-modal: rgba(91, 112, 131, 0.4);
+  --color-shadow: rgba(0, 0, 0, 0.5);
 
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -37,4 +47,5 @@
   /* Interaction */
   --touch-target-min: 44px;
   --focus-ring: 2px solid var(--color-accent);
+  --bottom-nav-height: 53px;
 }
