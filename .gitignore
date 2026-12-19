@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+!backend/.env.test.example
+backend/.env.test
 
 # Dependencies
 node_modules/

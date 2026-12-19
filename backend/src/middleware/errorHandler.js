@@ -24,11 +24,17 @@ export function errorHandler(err, req, res, next) {
       ? 'Internal server error'
       : err?.message || 'Internal server error';
 
+  const errorPayload = {
+    code,
+    message,
+  };
+
+  if (Array.isArray(err?.details)) {
+    errorPayload.details = err.details;
+  }
+
   return res.status(statusCode).json({
     success: false,
-    error: {
-      code,
-      message,
-    },
+    error: errorPayload,
   });
 }
