@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS public.task_subtasks CASCADE;
 DROP TABLE IF EXISTS public.tasks CASCADE;
 DROP TABLE IF EXISTS public.profiles CASCADE;
 
+DROP FUNCTION IF EXISTS public.get_task_stats(date);
 DROP FUNCTION IF EXISTS public.handle_new_user();
 DROP FUNCTION IF EXISTS public.handle_task_completed_at();
 DROP FUNCTION IF EXISTS public.set_updated_at();

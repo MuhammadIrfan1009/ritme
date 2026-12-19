@@ -66,6 +66,7 @@ async function run() {
   const tokenA = await signIn(process.env.TEST_USER_A_EMAIL, process.env.TEST_USER_A_PASSWORD);
   const tokenB = await signIn(process.env.TEST_USER_B_EMAIL, process.env.TEST_USER_B_PASSWORD);
   const createdIds = [];
+  const createdIdsB = [];
 
   try {
     // 1. Klien mengirim completed_at ditolak oleh validasi ketat (400 VALIDATION_ERROR)
@@ -467,11 +468,103 @@ async function run() {
     assert.equal(checkCascade.status, 404);
     assert.equal(checkCascade.json.error.code, 'SUBTASK_NOT_FOUND');
     console.log('LULUS B5: Menghapus task menghapus subtask-nya secara cascade.');
+
+    // =========================================================================
+    // BAGIAN C: Statistik Dasar (GET /api/stats)
+    // =========================================================================
+    const REF_DATE = '2026-12-19';
+
+    // C1: Tanpa token -> 401; tanpa date -> 400; date=2026-02-30 -> 400
+    const statsNoToken = await api(`/api/stats?date=${REF_DATE}`);
+    assert.equal(statsNoToken.status, 401);
+
+    const statsNoDate = await api('/api/stats', { token: tokenA });
+    assert.equal(statsNoDate.status, 400);
+    assert.equal(statsNoDate.json.error.code, 'VALIDATION_ERROR');
+
+    const statsBadDate = await api('/api/stats?date=2026-02-30', { token: tokenA });
+    assert.equal(statsBadDate.status, 400);
+    assert.equal(statsBadDate.json.error.code, 'VALIDATION_ERROR');
+    console.log('LULUS C1: /api/stats tanpa token (401), tanpa date (400), date=2026-02-30 (400).');
+
+    // C2: Baseline A lalu seeding 5 task uji
+    const baseARes = await api(`/api/stats?date=${REF_DATE}`, { token: tokenA });
+    assert.equal(baseARes.status, 200);
+    const baseA = baseARes.json.data;
+
+    const statsSeedA = [
+      { title: 'stats-1', status: 'pending', category: 'akademik', due_date: '2026-12-18' },
+      { title: 'stats-2', status: 'in_progress', category: 'pekerjaan', due_date: '2026-12-19' },
+      { title: 'stats-3', status: 'completed', category: 'personal', due_date: '2026-12-18' },
+      { title: 'stats-4', status: 'pending', category: 'lainnya', due_date: null },
+      { title: 'stats-5', status: 'completed', category: 'lainnya', due_date: '2026-12-19' },
+    ];
+    const seededAIds = [];
+    for (const item of statsSeedA) {
+      const r = await api('/api/tasks', { method: 'POST', token: tokenA, body: item });
+      assert.equal(r.status, 201);
+      createdIds.push(r.json.data.id);
+      seededAIds.push(r.json.data.id);
+    }
+
+    const afterARes = await api(`/api/stats?date=${REF_DATE}`, { token: tokenA });
+    assert.equal(afterARes.status, 200);
+    const afterA = afterARes.json.data;
+
+    assert.equal(afterA.total - baseA.total, 5);
+    assert.equal(afterA.by_status.pending - baseA.by_status.pending, 2);
+    assert.equal(afterA.by_status.in_progress - baseA.by_status.in_progress, 1);
+    assert.equal(afterA.by_status.completed - baseA.by_status.completed, 2);
+    assert.equal(afterA.by_category.akademik - baseA.by_category.akademik, 1);
+    assert.equal(afterA.by_category.pekerjaan - baseA.by_category.pekerjaan, 1);
+    assert.equal(afterA.by_category.personal - baseA.by_category.personal, 1);
+    assert.equal(afterA.by_category.lainnya - baseA.by_category.lainnya, 2);
+    assert.equal(afterA.overdue - baseA.overdue, 1);
+    assert.equal(afterA.due_today - baseA.due_today, 1);
+    const expectedProgress = afterA.total === 0 ? 0 : Math.round((100 * afterA.by_status.completed) / afterA.total);
+    assert.equal(afterA.progress_percent, expectedProgress);
+    console.log('LULUS C2: Selisih statistik Akun A (total, status, kategori, overdue, due_today, progress_percent) akurat.');
+
+    // C3: Akun B membuat 1 task pending -> B bertambah 1, A tidak berubah
+    const baseBRes = await api(`/api/stats?date=${REF_DATE}`, { token: tokenB });
+    assert.equal(baseBRes.status, 200);
+    const baseB = baseBRes.json.data;
+
+    const taskBRes = await api('/api/tasks', {
+      method: 'POST',
+      token: tokenB,
+      body: { title: 'stats-b-1', status: 'pending' },
+    });
+    assert.equal(taskBRes.status, 201);
+    createdIdsB.push(taskBRes.json.data.id);
+
+    const afterBRes = await api(`/api/stats?date=${REF_DATE}`, { token: tokenB });
+    assert.equal(afterBRes.status, 200);
+    assert.equal(afterBRes.json.data.total - baseB.total, 1);
+    assert.equal(afterBRes.json.data.by_status.pending - baseB.by_status.pending, 1);
+
+    const checkAUnchanged = await api(`/api/stats?date=${REF_DATE}`, { token: tokenA });
+    assert.deepEqual(checkAUnchanged.json.data, afterA);
+    console.log('LULUS C3: Isolasi statistik Akun A dan Akun B terjaga.');
+
+    // C4: Hapus semua task uji A -> statistik A kembali ke baseline
+    for (const id of seededAIds) {
+      const del = await api(`/api/tasks/${id}`, { method: 'DELETE', token: tokenA });
+      assert.equal(del.status, 200);
+      const idx = createdIds.indexOf(id);
+      if (idx !== -1) createdIds.splice(idx, 1);
+    }
+    const backToBaseA = await api(`/api/stats?date=${REF_DATE}`, { token: tokenA });
+    assert.deepEqual(backToBaseA.json.data, baseA);
+    console.log('LULUS C4: Setelah task uji A dihapus, statistik A kembali ke baseline.');
   } finally {
     for (const id of createdIds) {
       await api(`/api/tasks/${id}`, { method: 'DELETE', token: tokenA });
     }
-    console.log(`Cleanup selesai (${createdIds.length} task uji tersisa dihapus).`);
+    for (const id of createdIdsB) {
+      await api(`/api/tasks/${id}`, { method: 'DELETE', token: tokenB });
+    }
+    console.log(`Cleanup selesai (${createdIds.length} task uji A dan ${createdIdsB.length} task uji B tersisa dihapus).`);
   }
 }
 

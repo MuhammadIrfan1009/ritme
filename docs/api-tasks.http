@@ -106,3 +106,17 @@ Content-Type: application/json
 ### 14. Hapus task (harus 200 { id })
 DELETE {{baseUrl}}/api/tasks/{{taskId}}
 Authorization: Bearer {{token}}
+
+### ===================================================================
+### STATISTIK DASAR (GET /api/stats)
+### Catatan definisi: due_today menghitung task dengan due_date = date
+### dan status <> 'completed' (hanya yang belum selesai).
+### ===================================================================
+
+### 15. Statistik tanpa date (harus 400 VALIDATION_ERROR)
+GET {{baseUrl}}/api/stats
+Authorization: Bearer {{token}}
+
+### 16. Statistik dengan tanggal valid (harus 200)
+GET {{baseUrl}}/api/stats?date=2026-12-19
+Authorization: Bearer {{token}}
