@@ -210,30 +210,25 @@ async function run() {
       createdIds.push(res.json.data.id);
     }
 
-    // 2a: q = zzz,status.eq.completed -> 0 hasil
     const q2a = await api(`/api/tasks?q=${encodeURIComponent('zzz,status.eq.completed')}`, { token: tokenA });
     assert.equal(q2a.status, 200);
     assert.equal(q2a.json.data.length, 0);
     console.log('LULUS 2a: q = zzz,status.eq.completed menghasilkan 0 baris.');
 
-    // 2b: q = a,b)(% -> 200
     const q2b = await api(`/api/tasks?q=${encodeURIComponent('a,b)(%')}`, { token: tokenA });
     assert.equal(q2b.status, 200);
     console.log('LULUS 2b: q = a,b)(% mengembalikan 200.');
 
-    // 2c: q berisi " dan \ -> 200
     const q2c = await api(`/api/tasks?q=${encodeURIComponent('"\\')}`, { token: tokenA });
     assert.equal(q2c.status, 200);
     console.log('LULUS 2c: q berisi " dan \\ mengembalikan 200.');
 
-    // 2d: q = 50% hanya cocok dengan "Diskon 50% hari ini"
     const q2d = await api(`/api/tasks?q=${encodeURIComponent('50%')}`, { token: tokenA });
     assert.equal(q2d.status, 200);
     assert.ok(q2d.json.data.some((t) => t.title === 'Diskon 50% hari ini'));
     assert.equal(q2d.json.data.some((t) => t.title === 'Diskon 500 rupiah'), false);
     console.log('LULUS 2d: q = 50% hanya cocok literal "Diskon 50% hari ini".');
 
-    // 2e: q = alp (judul) dan q = phoenix (deskripsi) -> menemukan "alpha"
     const q2eTitle = await api('/api/tasks?q=alp', { token: tokenA });
     assert.equal(q2eTitle.status, 200);
     assert.ok(q2eTitle.json.data.some((t) => t.title === 'alpha'));
@@ -242,11 +237,241 @@ async function run() {
     assert.equal(q2eDesc.status, 200);
     assert.ok(q2eDesc.json.data.some((t) => t.title === 'alpha'));
     console.log('LULUS 2e: q menemukan task lewat judul dan deskripsi.');
+
+    // =========================================================================
+    // BAGIAN A: Tambahan uji Task API (sort, due_date nulls last, paginasi, filter)
+    // =========================================================================
+
+    // A1: sort=priority desc & asc
+    for (const prio of ['low', 'high', 'medium']) {
+      const r = await api('/api/tasks', {
+        method: 'POST',
+        token: tokenA,
+        body: { title: `prio-sort-test ${prio}`, priority: prio },
+      });
+      assert.equal(r.status, 201);
+      createdIds.push(r.json.data.id);
+    }
+    const prioDesc = await api('/api/tasks?q=prio-sort-test&sort=priority&order=desc', { token: tokenA });
+    assert.equal(prioDesc.status, 200);
+    assert.deepEqual(prioDesc.json.data.map((t) => t.priority), ['high', 'medium', 'low']);
+
+    const prioAsc = await api('/api/tasks?q=prio-sort-test&sort=priority&order=asc', { token: tokenA });
+    assert.equal(prioAsc.status, 200);
+    assert.deepEqual(prioAsc.json.data.map((t) => t.priority), ['low', 'medium', 'high']);
+    console.log('LULUS A1: sort=priority desc (high,medium,low) dan asc (low,medium,high).');
+
+    // A2: sort=due_date (nulls last untuk asc maupun desc)
+    for (const due of ['2026-12-20', null, '2026-12-25']) {
+      const r = await api('/api/tasks', {
+        method: 'POST',
+        token: tokenA,
+        body: { title: `due-sort-test ${due || 'null'}`, due_date: due },
+      });
+      assert.equal(r.status, 201);
+      createdIds.push(r.json.data.id);
+    }
+    const dueAsc = await api('/api/tasks?q=due-sort-test&sort=due_date&order=asc', { token: tokenA });
+    assert.equal(dueAsc.status, 200);
+    assert.deepEqual(dueAsc.json.data.map((t) => t.due_date), ['2026-12-20', '2026-12-25', null]);
+
+    const dueDesc = await api('/api/tasks?q=due-sort-test&sort=due_date&order=desc', { token: tokenA });
+    assert.equal(dueDesc.status, 200);
+    assert.deepEqual(dueDesc.json.data.map((t) => t.due_date), ['2026-12-25', '2026-12-20', null]);
+    console.log('LULUS A2: sort=due_date menempatkan null di akhir untuk asc dan desc.');
+
+    // A3: Paginasi (limit=2, meta.total, meta.total_pages, halaman terakhir, limit=999 -> 400)
+    const page1 = await api('/api/tasks?limit=2&page=1', { token: tokenA });
+    assert.equal(page1.status, 200);
+    assert.equal(page1.json.data.length, 2);
+    assert.ok(page1.json.meta.total >= 5);
+    assert.equal(page1.json.meta.total_pages, Math.ceil(page1.json.meta.total / 2));
+
+    const lastPage = await api(`/api/tasks?limit=2&page=${page1.json.meta.total_pages}`, { token: tokenA });
+    assert.equal(lastPage.status, 200);
+    assert.ok(lastPage.json.data.length >= 1 && lastPage.json.data.length <= 2);
+    assert.ok((page1.json.meta.total_pages - 1) * 2 + lastPage.json.data.length === page1.json.meta.total);
+
+    const badLimit = await api('/api/tasks?limit=999', { token: tokenA });
+    assert.equal(badLimit.status, 400);
+    assert.equal(badLimit.json.error.code, 'VALIDATION_ERROR');
+    console.log('LULUS A3: Paginasi limit=2 akurat dan limit=999 mengembalikan 400.');
+
+    // A4: status=pending,in_progress & status=salah -> 400
+    const multiStatus = await api('/api/tasks?status=pending,in_progress&limit=50', { token: tokenA });
+    assert.equal(multiStatus.status, 200);
+    assert.ok(multiStatus.json.data.length > 0);
+    assert.ok(multiStatus.json.data.every((t) => t.status === 'pending' || t.status === 'in_progress'));
+
+    const badStatus = await api('/api/tasks?status=salah', { token: tokenA });
+    assert.equal(badStatus.status, 400);
+    assert.equal(badStatus.json.error.code, 'VALIDATION_ERROR');
+    console.log('LULUS A4: Filter multi-status akurat dan status=salah mengembalikan 400.');
+
+    // A5: due_from/due_to inklusif, tanggal tidak valid -> 400, sort tidak valid -> 400
+    for (const due of ['2026-11-01', '2026-11-05', '2026-11-10']) {
+      const r = await api('/api/tasks', {
+        method: 'POST',
+        token: tokenA,
+        body: { title: `range-test ${due}`, due_date: due },
+      });
+      assert.equal(r.status, 201);
+      createdIds.push(r.json.data.id);
+    }
+    const rangeRes = await api('/api/tasks?q=range-test&due_from=2026-11-01&due_to=2026-11-05', { token: tokenA });
+    assert.equal(rangeRes.status, 200);
+    const rangeDates = rangeRes.json.data.map((t) => t.due_date).sort();
+    assert.deepEqual(rangeDates, ['2026-11-01', '2026-11-05']);
+
+    const badDueFrom = await api('/api/tasks?due_from=2026-02-30', { token: tokenA });
+    assert.equal(badDueFrom.status, 400);
+    assert.equal(badDueFrom.json.error.code, 'VALIDATION_ERROR');
+
+    const badSort = await api('/api/tasks?sort=title', { token: tokenA });
+    assert.equal(badSort.status, 400);
+    assert.equal(badSort.json.error.code, 'VALIDATION_ERROR');
+    console.log('LULUS A5: due_from/due_to inklusif, tanggal tidak valid -> 400, sort tidak valid -> 400.');
+
+    // =========================================================================
+    // BAGIAN B: Subtask API
+    // =========================================================================
+    const subParentRes = await api('/api/tasks', {
+      method: 'POST',
+      token: tokenA,
+      body: { title: 'subtask-parent-test' },
+    });
+    assert.equal(subParentRes.status, 201);
+    const subParentId = subParentRes.json.data.id;
+    createdIds.push(subParentId);
+
+    // B1: Akun A menambah batch 3 subtask (201, position berurutan)
+    const batch3 = await api(`/api/tasks/${subParentId}/subtasks`, {
+      method: 'POST',
+      token: tokenA,
+      body: {
+        subtasks: [{ title: 'Sub 1' }, { title: 'Sub 2' }, { title: 'Sub 3' }],
+      },
+    });
+    assert.equal(batch3.status, 201);
+    assert.equal(batch3.json.data.length, 3);
+    assert.deepEqual(batch3.json.data.map((s) => s.position), [0, 1, 2]);
+    const [sub1, sub2, sub3] = batch3.json.data;
+
+    // B2: Centang 1 subtask -> subtasks_done=1, subtasks_total=3; lalu hapus 1 -> subtasks_total=2
+    const checked = await api(`/api/subtasks/${sub1.id}`, {
+      method: 'PATCH',
+      token: tokenA,
+      body: { is_done: true },
+    });
+    assert.equal(checked.status, 200);
+    assert.equal(checked.json.data.is_done, true);
+
+    const listAfterCheck = await api('/api/tasks?q=subtask-parent-test', { token: tokenA });
+    assert.equal(listAfterCheck.status, 200);
+    assert.equal(listAfterCheck.json.data[0].subtasks_done, 1);
+    assert.equal(listAfterCheck.json.data[0].subtasks_total, 3);
+
+    const delSub2 = await api(`/api/subtasks/${sub2.id}`, {
+      method: 'DELETE',
+      token: tokenA,
+    });
+    assert.equal(delSub2.status, 200);
+    assert.equal(delSub2.json.data.id, sub2.id);
+
+    const listAfterDel = await api('/api/tasks?q=subtask-parent-test', { token: tokenA });
+    assert.equal(listAfterDel.status, 200);
+    assert.equal(listAfterDel.json.data[0].subtasks_done, 1);
+    assert.equal(listAfterDel.json.data[0].subtasks_total, 2);
+
+    const detailWithSubs = await api(`/api/tasks/${subParentId}`, { token: tokenA });
+    assert.equal(detailWithSubs.status, 200);
+    assert.deepEqual(detailWithSubs.json.data.subtasks.map((s) => s.id), [sub1.id, sub3.id]);
+    console.log('LULUS B1-B2: Batch 3 subtask, centang (1/3), hapus (1/2), dan urutan position.');
+
+    // B3: Akun B mendapat 404 untuk POST/PATCH/DELETE subtask milik A; UUID invalid -> 400
+    const postSubB = await api(`/api/tasks/${subParentId}/subtasks`, {
+      method: 'POST',
+      token: tokenB,
+      body: { subtasks: [{ title: 'Ilegal B' }] },
+    });
+    assert.equal(postSubB.status, 404);
+    assert.equal(postSubB.json.error.code, 'TASK_NOT_FOUND');
+
+    const patchSubB = await api(`/api/subtasks/${sub1.id}`, {
+      method: 'PATCH',
+      token: tokenB,
+      body: { is_done: false },
+    });
+    assert.equal(patchSubB.status, 404);
+    assert.equal(patchSubB.json.error.code, 'SUBTASK_NOT_FOUND');
+
+    const delSubB = await api(`/api/subtasks/${sub1.id}`, {
+      method: 'DELETE',
+      token: tokenB,
+    });
+    assert.equal(delSubB.status, 404);
+    assert.equal(delSubB.json.error.code, 'SUBTASK_NOT_FOUND');
+
+    const badSubUuid = await api('/api/subtasks/bukan-uuid', {
+      method: 'PATCH',
+      token: tokenA,
+      body: { is_done: true },
+    });
+    assert.equal(badSubUuid.status, 400);
+    assert.equal(badSubUuid.json.error.code, 'VALIDATION_ERROR');
+    console.log('LULUS B3: Akun B mendapat 404 untuk POST/PATCH/DELETE subtask A, dan UUID invalid -> 400.');
+
+    // B4: Batch 21 item -> 400; subtask ke-51 -> 400
+    const batch21Items = Array.from({ length: 21 }, (_, i) => ({ title: `Batch ${i + 1}` }));
+    const res21 = await api(`/api/tasks/${subParentId}/subtasks`, {
+      method: 'POST',
+      token: tokenA,
+      body: { subtasks: batch21Items },
+    });
+    assert.equal(res21.status, 400);
+    assert.equal(res21.json.error.code, 'VALIDATION_ERROR');
+
+    // Saat ini ada 2 subtask (sub1, sub3). Tambah 20 + 20 + 8 = 48 -> total 50
+    for (const count of [20, 20, 8]) {
+      const items = Array.from({ length: count }, (_, i) => ({ title: `Fill ${i + 1}` }));
+      const fillRes = await api(`/api/tasks/${subParentId}/subtasks`, {
+        method: 'POST',
+        token: tokenA,
+        body: { subtasks: items },
+      });
+      assert.equal(fillRes.status, 201);
+    }
+
+    const res51 = await api(`/api/tasks/${subParentId}/subtasks`, {
+      method: 'POST',
+      token: tokenA,
+      body: { subtasks: [{ title: 'Subtask ke-51' }] },
+    });
+    assert.equal(res51.status, 400);
+    assert.equal(res51.json.error.code, 'VALIDATION_ERROR');
+    console.log('LULUS B4: Batch 21 item -> 400 dan subtask ke-51 -> 400.');
+
+    // B5: Menghapus task menghapus subtask-nya (cascade)
+    const delParent = await api(`/api/tasks/${subParentId}`, {
+      method: 'DELETE',
+      token: tokenA,
+    });
+    assert.equal(delParent.status, 200);
+    createdIds.splice(createdIds.indexOf(subParentId), 1);
+
+    const checkCascade = await api(`/api/subtasks/${sub1.id}`, {
+      method: 'PATCH',
+      token: tokenA,
+      body: { title: 'Harusnya sudah terhapus' },
+    });
+    assert.equal(checkCascade.status, 404);
+    assert.equal(checkCascade.json.error.code, 'SUBTASK_NOT_FOUND');
+    console.log('LULUS B5: Menghapus task menghapus subtask-nya secara cascade.');
   } finally {
     for (const id of createdIds) {
       await api(`/api/tasks/${id}`, { method: 'DELETE', token: tokenA });
     }
-    console.log(`Cleanup selesai (${createdIds.length} task uji dihapus).`);
+    console.log(`Cleanup selesai (${createdIds.length} task uji tersisa dihapus).`);
   }
 }
 

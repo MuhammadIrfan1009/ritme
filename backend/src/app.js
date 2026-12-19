@@ -9,6 +9,7 @@ import { authenticate } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import profileRoutes from './routes/profileRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
+import subtaskRoutes from './routes/subtaskRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -99,6 +100,7 @@ app.get('/api/config', ipLimiter, (req, res) => {
 
 app.use('/api/profile', ipLimiter, authenticate, userLimiter, profileRoutes);
 app.use('/api/tasks', ipLimiter, authenticate, userLimiter, taskRoutes);
+app.use('/api/subtasks', ipLimiter, authenticate, userLimiter, subtaskRoutes);
 
 app.use('/api', (req, res, next) => {
   const err = new Error(`API route not found: ${req.method} ${req.originalUrl}`);

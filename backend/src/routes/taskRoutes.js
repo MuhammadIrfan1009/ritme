@@ -7,6 +7,7 @@ import {
   handlePatchTaskStatus,
   handleUpdateTask,
 } from '../controllers/taskController.js';
+import { handleCreateSubtasks } from '../controllers/subtaskController.js';
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.post('/', handleCreateTask);
 router.put('/:id', handleUpdateTask);
 router.patch('/:id/status', handlePatchTaskStatus);
 router.delete('/:id', handleDeleteTask);
+router.post('/:id/subtasks', handleCreateSubtasks);
 
 export default router;
