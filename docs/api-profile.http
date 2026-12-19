@@ -1,7 +1,7 @@
 @baseUrl = http://localhost:3000
 @validToken = PASTE_SUPABASE_USER_ACCESS_TOKEN_HERE
 
-### 1. Tanpa token (harus 401 UNAUTHORIZED)
+### 1.. Tanpa token (harus 401 UNAUTHORIZED)
 GET {{baseUrl}}/api/profile
 
 ### 2. Token palsu (harus 401 UNAUTHORIZED)
