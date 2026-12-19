@@ -1,5 +1,6 @@
 import { create as createTask, update as updateTask } from '../api/tasks.js';
 import { openModal } from './modal.js';
+import { createSubtaskSection } from './subtaskSection.js';
 import { openConfirmDialog } from './confirmDialog.js';
 import { showToast } from './toast.js';
 import { setButtonLoading } from '../utils/dom.js';
@@ -323,11 +324,29 @@ export function openTaskForm({ task = null, initialTitle = '', triggerEl, onSave
     modalHandle?.requestClose();
   });
 
+  let subtaskHandle = null;
+  const contentWrap = document.createElement('div');
+  contentWrap.className = 'task-modal-content';
+  contentWrap.appendChild(form);
+
+  if (isEdit) {
+    subtaskHandle = createSubtaskSection({ taskId: task.id });
+    contentWrap.appendChild(subtaskHandle.element);
+  } else {
+    const note = document.createElement('p');
+    note.className = 'subtask-create-note';
+    note.textContent = 'Subtugas dapat ditambahkan setelah tugas disimpan.';
+    contentWrap.appendChild(note);
+  }
+
   modalHandle = openModal({
     title: isEdit ? 'Ubah Tugas' : 'Tambah Tugas',
-    content: form,
+    content: contentWrap,
     footer,
     triggerEl,
+    onClose: () => {
+      subtaskHandle?.destroy();
+    },
     onBeforeClose: async () => {
       if (submitting) return false;
       if (savedSuccessfully || !isDirty()) return true;

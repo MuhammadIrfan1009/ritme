@@ -601,6 +601,196 @@
   flex-shrink: 0;
 }
 
+/* Subtask Section inside Edit Modal */
+.task-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.subtask-create-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.subtask-section {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.subtask-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.subtask-heading {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.subtask-progress-label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.subtask-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg);
+  overflow: hidden;
+}
+
+.subtask-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.subtask-row:last-child {
+  border-bottom: none;
+}
+
+.subtask-title-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+}
+
+.subtask-title-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  background-color: var(--surface);
+}
+
+.subtask-row-done .subtask-title-input {
+  text-decoration: line-through;
+  color: var(--text-subtle);
+}
+
+.subtask-delete-btn {
+  flex-shrink: 0;
+}
+
+.subtask-empty {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.subtask-add-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.subtask-limit-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--warning);
+}
+
+/* Settings Page */
+.settings-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.settings-save-btn,
+.settings-logout-btn {
+  width: auto;
+  align-self: flex-start;
+}
+
+/* Stats Page (Monochrome Horizontal Bars) */
+.stats-bars-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.stats-bars-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.stats-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.stat-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.stat-bar-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.stat-bar-label {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.stat-bar-value {
+  color: var(--text-muted);
+}
+
+.stat-bar-fill-tone-1 {
+  opacity: 1;
+}
+
+.stat-bar-fill-tone-2 {
+  opacity: 0.72;
+}
+
+.stat-bar-fill-tone-3 {
+  opacity: 0.48;
+}
+
+.stat-bar-fill-tone-4 {
+  opacity: 0.3;
+}
+
 @media (max-width: 480px) {
   .task-form-grid {
     grid-template-columns: 1fr;

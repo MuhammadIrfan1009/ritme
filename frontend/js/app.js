@@ -320,6 +320,10 @@ async function init() {
       ctx.profile = updatedProfile;
       renderUserSummary(updatedProfile, session);
     },
+    onTimezoneChanged() {
+      checkDayChanged();
+      refreshTodayBadge();
+    },
   };
 
   setupActionButtons(() => ctx);
