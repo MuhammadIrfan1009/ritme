@@ -159,18 +159,7 @@ export async function render(container, ctx) {
 
   headerLeft.append(dateEl, greetingEl);
 
-  const headerAddBtn = document.createElement('button');
-  headerAddBtn.type = 'button';
-  headerAddBtn.className = 'btn btn-primary btn-lg dash-header-add';
-  headerAddBtn.append(icon('plus', { size: 18 }));
-  const headerAddLabel = document.createElement('span');
-  headerAddLabel.textContent = 'Tambah tugas';
-  headerAddBtn.appendChild(headerAddLabel);
-  headerAddBtn.addEventListener('click', () => {
-    openTaskForm({ triggerEl: headerAddBtn });
-  });
-
-  headerSection.append(headerLeft, headerAddBtn);
+  headerSection.append(headerLeft);
 
   function updateHeroHeader() {
     dateEl.textContent = formatTanggalPanjang(today);
@@ -418,7 +407,7 @@ export async function render(container, ctx) {
 
       const emptyBtn = document.createElement('button');
       emptyBtn.type = 'button';
-      emptyBtn.className = 'btn btn-primary';
+      emptyBtn.className = 'btn btn-secondary';
       emptyBtn.textContent = 'Tambah tugas';
       emptyBtn.addEventListener('click', () => openTaskForm({ triggerEl: emptyBtn }));
 

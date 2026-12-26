@@ -172,15 +172,11 @@ function updateActiveNav(activeHash) {
 
 function setupActionButtons(ctxGetter) {
   const sidebarAddBtn = document.getElementById('sidebar-add-btn');
-  const headerAddBtn = document.getElementById('header-add-btn');
   const fabAddBtn = document.getElementById('fab-add-btn');
   const mobileDrawerBtn = document.getElementById('mobile-drawer-btn');
 
   if (sidebarAddBtn) {
     sidebarAddBtn.prepend(icon('plus', { size: 18 }));
-  }
-  if (headerAddBtn) {
-    headerAddBtn.prepend(icon('plus', { size: 18 }));
   }
   if (fabAddBtn) {
     fabAddBtn.replaceChildren(icon('plus', { size: 22 }));
@@ -197,7 +193,6 @@ function setupActionButtons(ctxGetter) {
   };
 
   sidebarAddBtn?.addEventListener('click', handleAddClick);
-  headerAddBtn?.addEventListener('click', handleAddClick);
   fabAddBtn?.addEventListener('click', handleAddClick);
 
   mobileDrawerBtn?.addEventListener('click', () => {
